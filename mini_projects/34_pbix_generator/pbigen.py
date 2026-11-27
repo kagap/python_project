@@ -495,6 +495,21 @@ STYLES = {
                     EDGE="#2A3138", nav_text="#E9EDF0", nav_active_text="#15181B", radius=4, border=1, dark=True, title_card=False, top_slicers=False,
                     callout="TEAL", heat=("#171B1F", "#4D4000", "#A38600"), donut_bottom=True,
                     series=["#FFD400", "#2EC4B6", "#FF7A00", "#4DA3FF", "#B388FF", "#7BD389", "#FF5C8A", "#C0C6CC"]),
+    # a passport: a dark green cover as the page, cream pages as cards, the title in a red-framed stamp box and the pages as small stamps (forced displacement)
+    "passport": dict(nav="top", header="stamp", top=84, font="Georgia", NAVY="#1B3331", TEAL="#B3362C", ACCENT="#1F6F78", INK="#23302F", MUTED="#6E7A76", BG="#24423F", CARD="#F6F0DF",
+                     EDGE="#C9BC95", nav_text="#23302F", nav_active_text="#FFFFFF", radius=2, border=1, dark=False, title_card=False, top_slicers=False,
+                     callout="TEAL", heat=("#F6F0DF", "#E8B7A3", "#B3362C"), heat_text="ink", donut_bottom=True,
+                     series=["#B3362C", "#1F6F78", "#D9A441", "#5B7F5A", "#7A5C8E", "#C8693B", "#3E5C7A", "#8A8A7A"]),
+    # a food label: white and black with heavy rules, square cards with black frames, a red alert colour (recalls)
+    "label": dict(nav="top", header="label", top=104, font="Arial", NAVY="#FFFFFF", TEAL="#111111", ACCENT="#D62828", INK="#111111", MUTED="#555555", BG="#F2F2EE", CARD="#FFFFFF",
+                  EDGE="#111111", nav_text="#111111", nav_active_text="#FFFFFF", radius=0, border=2, dark=False, title_card=False, top_slicers=False,
+                  callout="ACCENT", heat=("#FFFFFF", "#F6B4AE", "#D62828"), heat_text="ink", donut_bottom=True,
+                  series=["#111111", "#D62828", "#F2A900", "#2F6EBA", "#6B8E23", "#7A7A7A", "#B5651D", "#00897B"]),
+    # a field: a wheat-coloured header with three furrows of soil under it, crop green and earth brown on a hay page (agriculture)
+    "field": dict(nav="top", header="furrows", top=92, NAVY="#F2E3B3", TEAL="#3F7D3A", ACCENT="#B5651D", INK="#24351F", MUTED="#6E7B63", BG="#F6F2E2", CARD="#FFFFFF",
+                  EDGE="#DDD8BE", nav_text="#3F5A2E", nav_active_text="#FFFFFF", radius=8, border=1, dark=False, title_card=False, top_slicers=False,
+                  callout="TEAL", heat=("#F6F2E2", "#B7D59A", "#3F7D3A"), heat_text="ink", donut_bottom=True,
+                  series=["#3F7D3A", "#B5651D", "#2F7F9E", "#C9A227", "#8E4A2F", "#7A9A3B", "#6B5B95", "#9C9C8E"]),
     # warm white with a burgundy rail on the right-hand side
     "bordeaux": dict(nav="right", nav_w=180, NAVY="#4A1424", TEAL="#8C2740", ACCENT="#C9A227", INK="#2B1A1F", MUTED="#7A6168", BG="#F6F1EE", CARD="#FFFFFF",
                      EDGE="#E6D9D4", nav_text="#E8CDD3", nav_active_text="#4A1424", radius=10, border=1, dark=False, title_card=False, top_slicers=False,
@@ -2856,6 +2871,174 @@ def layout_plants(c):
 ERAS = ["1 Before 1960", "2 1960 to 1979", "3 1980 to 1999", "4 2000 to 2009", "5 2010 to 2020", "8 Year not stated"]
 
 
+BIG_ORIGINS = ["Sudan", "Syrian Arab Rep.", "Ukraine", "Venezuela (Bolivarian Republic of)", "Colombia", "Afghanistan", "Dem. Rep. of the Congo", "Myanmar", "Yemen", "Somalia"]
+
+
+def layout_refugees(c):
+    """Forced displacement (one row a country of origin, a country of asylum and a year; UNHCR 1951-2025): dims = origin region, asylum region, decade, route, origin, asylum; needs a date (so Year and
+    Month) and columns Refugees, Asylum_seekers, Returned_refugees, IDPs, Returned_IDPs, Stateless, Other_protection, Displaced; measures: 1 people displaced, 2 refugees abroad, 3 asylum seekers, 4 internally
+    displaced, 5 other people in need of protection, 6 stateless people, 7 returns, 8 people abroad, 9 origin countries, 10 asylum countries, 11 people displaced in 2025, 12 refugees in 2025, 13 internally
+    displaced in 2025, 14 asylum seekers in 2025, 15 returns in 2025, 16 people displaced in 2015, 17 change since 2015, 18 people abroad in 2025. Pages: Overview, Origins, Hosts, Flows, Inside and back."""
+    t, f, g, tip, gap = c.table, c.fmts, c.g, c.tip, c.gap
+    oreg, areg, decade, route, origin, asylum = (c.d(i) for i in range(6))
+    (displaced, refugees, seekers, idps, other, stateless, returns, abroad, ncoo, ncoa, d25, r25, i25, s25, ret25, d15, change, abroad25) = (c.m(i) for i in range(18))
+    mw = round(CW * 0.61)
+    sw = CW - mw - gap
+    year_axis = {"categoryAxis": {"axisType": tx("Scalar"), "start": num(1951), "end": num(2025)}, "valueAxis": {"labelDisplayUnits": num(1000000), "start": num(0)}}
+    x_axis = {"categoryAxis": {"axisType": tx("Scalar"), "start": num(1951), "end": num(2025)}}
+    pid, vis, nz = c.new_page("overview", c.title)
+    kpi_row(c, pid, vis, nz, [d25, r25, i25, s25, ret25], h=100, spark=0, plain=[d25, r25, i25, s25, ret25])
+    vis.append(v_gen(pid, "types", "stackedAreaChart", t, {"Category": [("c", "Year")], "Y": [("m", refugees), ("m", seekers), ("m", idps), ("m", other)]}, f, "People displaced by year: refugees, asylum seekers, internally displaced and others",
+                     *g(0, 176, mw, 262), nz(), tip=tip, legend=True, sort=("c", "Year", "Ascending"), extra=year_axis))
+    vis.append(v_gen(pid, "region", "clusteredBarChart", t, {"Category": [("c", oreg)], "Y": [("m", d25)]}, f, f"{d25} by {lab(oreg)}", *g(mw + gap, 176, sw, 262), nz(), tip=tip, sort=("m", d25, "Descending"), units=1))
+    vis.append(v_gen(pid, "regions", "stackedAreaChart", t, {"Category": [("c", "Year")], "Series": [("c", oreg)], "Y": [("m", displaced)]}, f, f"{displaced} by year and {lab(oreg)}", *g(0, 450, mw, 258), nz(), tip=tip,
+                     legend=True, sort=("c", "Year", "Ascending"), extra=year_axis))
+    vis.append(v_rank(pid, t, [origin], [d25, r25, i25], d25, f, "The countries people flee from, 2025", *g(mw + gap, 450, sw, 258), nz(), d25, size=9, first_width=110))
+
+    pid, vis, nz = c.new_page("origins", "Where people flee from")
+    vis.append(v_rank(pid, t, [origin, oreg], [d25, r25, i25, d15, change], d25, f, "Countries of origin: 2025 against 2015", *g(0, 64, mw, 644), nz(), d25, size=9, first_width=130))
+    vis.append(v_gen(pid, "top", "stackedAreaChart", t, {"Category": [("c", "Year")], "Series": [("c", origin)], "Y": [("m", displaced)]}, f, f"{displaced} by year: the ten countries with the most people displaced in 2025",
+                     *g(mw + gap, 64, sw, 330), nz(), tip=tip, legend=True, sort=("c", "Year", "Ascending"), vfilter=(origin, BIG_ORIGINS), extra=year_axis))
+    vis.append(v_treemap(pid, t, fld_col(t, origin), origin, d25, f[d25], f"{d25} by {lab(origin)}", *g(mw + gap, 406, sw, 302), nz(), tip=tip, units=1))
+
+    pid, vis, nz = c.new_page("hosts", "Who takes them in")
+    vis.append(v_rank(pid, t, [asylum, areg], [r25, s25, abroad25], r25, f, "Countries of asylum: refugees and asylum seekers in 2025", *g(0, 64, mw, 644), nz(), r25, size=9, first_width=130,
+                      vfilter=("Route", ["Across a border"])))
+    vis.append(v_gen(pid, "mix", "hundredPercentStackedAreaChart", t, {"Category": [("c", "Year")], "Series": [("c", areg)], "Y": [("m", abroad)]}, f, f"Share of {lab(abroad)} by year and {lab(areg)}",
+                     *g(mw + gap, 64, sw, 330), nz(), tip=tip, legend=True, sort=("c", "Year", "Ascending"), vfilter=("Route", ["Across a border"]), extra=x_axis))
+    vis.append(v_gen(pid, "hosts", "clusteredBarChart", t, {"Category": [("c", asylum)], "Y": [("m", abroad25)]}, f, f"{abroad25} by {lab(asylum)}", *g(mw + gap, 406, sw, 302), nz(), tip=tip,
+                     sort=("m", abroad25, "Descending"), vfilter=("Route", ["Across a border"]), units=1))
+
+    pid, vis, nz = c.new_page("flows", "From where to where")
+    heat = v_heat(pid, t, oreg, areg, abroad25, f, f"{abroad25}: region of origin (rows) by region of asylum (columns)", *g(0, 64, CW, 250), nz(), size=11, totals=True)
+    vis.append(heat)
+    vis.append(v_rank(pid, t, [origin, asylum], [abroad, refugees, seekers], abroad, f, "The biggest journeys in 2025: from one country to another", *g(0, 326, mw, 382), nz(), abroad, size=9, first_width=150,
+                      vfilter=("Year", [2025])))
+    vis.append(v_gen(pid, "years", "lineChart", t, {"Category": [("c", "Year")], "Y": [("m", abroad)]}, f, f"{abroad} by year", *g(mw + gap, 326, sw, 382), nz(), tip=tip, sort=("c", "Year", "Ascending"), extra=year_axis))
+
+    pid, vis, nz = c.new_page("inside", "At home and coming back")
+    vis.append(v_gen(pid, "idp", "lineChart", t, {"Category": [("c", "Year")], "Y": [("m", idps)]}, f, f"{idps} by year (counted since 1993)", *g(0, 64, mw, 330), nz(), tip=tip, sort=("c", "Year", "Ascending"),
+                     extra={**year_axis, "categoryAxis": {"axisType": tx("Scalar"), "start": num(1993), "end": num(2025)}}))
+    vis.append(v_gen(pid, "back", "clusteredColumnChart", t, {"Category": [("c", "Year")], "Y": [("m", returns)]}, f, f"{returns} by year", *g(mw + gap, 64, sw, 330), nz(), tip=tip, sort=("c", "Year", "Ascending"), units=1,
+                     extra={**x_axis, "valueAxis": {"show": flag(False)}}))
+    vis.append(v_gen(pid, "stateless", "clusteredBarChart", t, {"Category": [("c", asylum)], "Y": [("m", stateless)]}, f, f"{stateless} in 2025 by country of residence", *g(0, 406, mw, 302), nz(), tip=tip,
+                     sort=("m", stateless, "Descending"), vfilter=("Year", [2025]), units=1))
+    vis.append(v_gen(pid, "idps", "clusteredBarChart", t, {"Category": [("c", origin)], "Y": [("m", idps)]}, f, f"{idps} in 2025 by country", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("m", idps, "Descending"),
+                     vfilter=("Year", [2025]), units=1))
+
+
+def layout_recalls(c):
+    """Food recalls (one row a recalled product; openFDA enforcement reports 2012-2026): dims = class, reason group, product group, US region, state, firm; needs a date (so Year and Month) and columns
+    Class, Reason_group, Reach, Event_id, Days_to_classify, Grid_row, Grid_col; measures: 1 recalled products, 2 recall events, 3 firms, 4 Class I share, 5 nationwide share, 6 median days to classify,
+    7 products per event, 8 Class I products, 9 allergen recalls, 10 Listeria recalls, 11 Salmonella recalls, 12 recalled products in 2025, 13 recall events in 2025, 14 state tile label. Pages: Recalls,
+    Reasons, Foods, Places, Response."""
+    t, f, g, tip, gap = c.table, c.fmts, c.g, c.tip, c.gap
+    cls, reason, product, uregion, state, firm = (c.d(i) for i in range(6))
+    products, events, firms, class1, nation, days, per_event, c1n, allergen, listeria, salmonella, p25, e25, tile = (c.m(i) for i in range(14))
+    mw = round(CW * 0.61)
+    sw = CW - mw - gap
+    pid, vis, nz = c.new_page("overview", c.title)
+    kpi_row(c, pid, vis, nz, [products, events, firms, class1, nation], h=100, spark=3, plain=[products, events, firms], prec=[class1, nation])
+    vis.append(v_gen(pid, "year", "columnChart", t, {"Category": [("c", "Year")], "Series": [("c", cls)], "Y": [("m", products)]}, f, f"{products} by year and {lab(cls)} (2012 starts in June, 2026 ends in November)",
+                     *g(0, 176, mw, 262), nz(), tip=tip, legend=True, sort=("c", "Year", "Ascending"), units=1))
+    vis.append(v_gen(pid, "reason", "clusteredBarChart", t, {"Category": [("c", reason)], "Y": [("m", products)]}, f, f"{products} by {lab(reason)}", *g(mw + gap, 176, sw, 262), nz(), tip=tip,
+                     sort=("m", products, "Descending"), units=1))
+    vis.append(v_gen(pid, "events", "lineChart", t, {"Category": [("c", "Year")], "Y": [("m", events)]}, f, f"{events} by year", *g(0, 450, mw, 258), nz(), tip=tip, sort=("c", "Year", "Ascending")))
+    vis.append(v_gen(pid, "food", "clusteredBarChart", t, {"Category": [("c", product)], "Y": [("m", products)]}, f, f"{products} by {lab(product)}", *g(mw + gap, 450, sw, 258), nz(), tip=tip,
+                     sort=("m", products, "Descending"), units=1))
+
+    pid, vis, nz = c.new_page("reasons", "Why food is recalled")
+    vis.append(v_heat(pid, t, reason, "Year", products, f, f"{products}: {lab(reason)} by year", *g(0, 64, mw, 330), nz(), size=10, totals=False))
+    vis.append(v_gen(pid, "ribbon", "ribbonChart", t, {"Category": [("c", "Year")], "Series": [("c", reason)], "Y": [("m", products)]}, f, f"{products} by year and {lab(reason)}", *g(mw + gap, 64, sw, 330), nz(),
+                     tip=tip, legend=True, sort=("c", "Year", "Ascending"), extra={"valueAxis": {"show": flag(False)}}))
+    vis.append(v_gen(pid, "lines", "lineChart", t, {"Category": [("c", "Month")], "Y": [("m", allergen), ("m", listeria), ("m", salmonella)]}, f, "Allergen, Listeria and Salmonella recalls by month", *g(0, 406, mw, 302), nz(), tip=tip,
+                     legend=True, sort=("c", "Month", "Ascending")))
+    vis.append(v_gen(pid, "class", "hundredPercentStackedBarChart", t, {"Category": [("c", reason)], "Series": [("c", cls)], "Y": [("m", products)]}, f, f"Share of {lab(cls)} by {lab(reason)}", *g(mw + gap, 406, sw, 302), nz(),
+                     tip=tip, legend=True, sort=("c", reason, "Ascending")))
+
+    pid, vis, nz = c.new_page("foods", "Which foods")
+    vis.append(v_treemap(pid, t, fld_col(t, product), product, products, f[products], f"{products} by {lab(product)}", *g(0, 64, mw, 330), nz(), tip=tip, units=1))
+    vis.append(v_rank(pid, t, [product], [products, events, class1], products, f, "Foods compared", *g(mw + gap, 64, sw, 330), nz(), products, size=10, first_width=140))
+    vis.append(v_heat(pid, t, product, reason, products, f, f"{products}: {lab(product)} by {lab(reason)}", *g(0, 406, mw, 302), nz(), size=9, totals=False))
+    vis.append(v_gen(pid, "mix", "hundredPercentStackedBarChart", t, {"Category": [("c", product)], "Series": [("c", cls)], "Y": [("m", products)]}, f, f"Share of {lab(cls)} by {lab(product)}", *g(mw + gap, 406, sw, 302), nz(),
+                     tip=tip, legend=True, sort=("c", product, "Ascending")))
+
+    pid, vis, nz = c.new_page("places", "Where the recalling firms are")
+    tiles = v_tilemap(pid, t, "Grid_row", "Grid_col", tile, products, f, f"{products} by state of the recalling firm (one square a state; the more, the darker)", *g(0, 64, mw, 440), nz(), size=16, padding=10)
+    tiles["filterConfig"] = filter_config(t, uregion, ["Northeast", "Midwest", "South", "West"], pid, "tiles")
+    vis.append(tiles)
+    vis.append(v_gen(pid, "region", "clusteredColumnChart", t, {"Category": [("c", uregion)], "Y": [("m", products)]}, f, f"{products} by {lab(uregion)}", *g(mw + gap, 64, sw, 330), nz(), tip=tip,
+                     sort=("m", products, "Descending"), units=1))
+    vis.append(v_rank(pid, t, [firm], [products, events, class1], products, f, "The firms with the most recalled products", *g(mw + gap, 406, sw, 302), nz(), products, size=9, first_width=150))
+    vis.append(v_gen(pid, "states", "clusteredBarChart", t, {"Category": [("c", state)], "Y": [("m", events)]}, f, f"{events} by {lab(state)}", *g(0, 516, mw, 192), nz(), tip=tip, sort=("m", events, "Descending")))
+
+    pid, vis, nz = c.new_page("response", "How fast, how far")
+    vis.append(v_gen(pid, "days", "lineChart", t, {"Category": [("c", "Year")], "Y": [("m", days)]}, f, f"{days} by year", *g(0, 64, mw, 330), nz(), tip=tip, sort=("c", "Year", "Ascending")))
+    vis.append(v_gen(pid, "daysclass", "clusteredColumnChart", t, {"Category": [("c", cls)], "Y": [("m", days)]}, f, f"{days} by {lab(cls)}", *g(mw + gap, 64, sw, 330), nz(), tip=tip, sort=("c", cls, "Ascending")))
+    vis.append(v_gen(pid, "reach", "hundredPercentStackedColumnChart", t, {"Category": [("c", cls)], "Series": [("c", "Reach")], "Y": [("m", products)]}, f, f"Share of products by {lab(cls)} and how far they went", *g(0, 406, mw, 302), nz(),
+                     tip=tip, legend=True, sort=("c", cls, "Ascending")))
+    vis.append(v_gen(pid, "perevent", "lineChart", t, {"Category": [("c", "Year")], "Y": [("m", per_event)]}, f, f"{per_event} by year", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("c", "Year", "Ascending")))
+
+
+def layout_harvest(c):
+    """Crops and livestock products (one row a country, an item and a year; FAOSTAT 1961-2024): dims = region, group, item, decade, subregion, country; needs a date (so Year and Month) and columns
+    Production_t and Area_ha; measures: 1 production (million t), 2 area harvested (million ha), 3 yield (t per ha), 4 countries, 5 items, 6 production in 2024, 7 production in 1961, 8 growth since 1961,
+    9 yield in 2024, 10 yield in 1961, 11 yield growth since 1961, 12 share of world production, 13 area harvested in 2024. Pages: Harvest, Staples, Producers, Regions, Growth."""
+    t, f, g, tip, gap = c.table, c.fmts, c.g, c.tip, c.gap
+    region, group, item, decade, subregion, country = (c.d(i) for i in range(6))
+    prod, area, yld, ncountries, nitems, p24, p61, growth, y24, y61, ygrowth, share, a24 = (c.m(i) for i in range(13))
+    mw = round(CW * 0.61)
+    sw = CW - mw - gap
+    x_axis = {"categoryAxis": {"axisType": tx("Scalar"), "start": num(1961), "end": num(2024)}}
+    year_axis = {**x_axis, "valueAxis": {"labelDisplayUnits": num(1)}}          # full numbers on the value axis (6,000 and not 6 tys.)
+    pid, vis, nz = c.new_page("overview", c.title)
+    kpi_row(c, pid, vis, nz, [p24, growth, a24, ncountries, nitems], h=100, spark=0, plain=[p24, a24, ncountries, nitems], prec=[growth])
+    vis.append(v_gen(pid, "groups", "stackedAreaChart", t, {"Category": [("c", "Year")], "Series": [("c", group)], "Y": [("m", prod)]}, f, f"{prod} by year and {lab(group)}", *g(0, 176, mw, 262), nz(), tip=tip,
+                     legend=True, sort=("c", "Year", "Ascending"), extra=year_axis))
+    vis.append(v_gen(pid, "g24", "clusteredBarChart", t, {"Category": [("c", group)], "Y": [("m", p24)]}, f, f"{p24} by {lab(group)}", *g(mw + gap, 176, sw, 262), nz(), tip=tip, sort=("m", p24, "Descending"), units=1))
+    vis.append(v_gen(pid, "regions", "lineChart", t, {"Category": [("c", "Year")], "Series": [("c", region)], "Y": [("m", prod)]}, f, f"{prod} by year and {lab(region)}", *g(0, 450, mw, 258), nz(), tip=tip, legend=True,
+                     sort=("c", "Year", "Ascending"), extra=year_axis))
+    vis.append(v_gen(pid, "items", "clusteredBarChart", t, {"Category": [("c", item)], "Y": [("m", p24)]}, f, f"{p24} by {lab(item)}", *g(mw + gap, 450, sw, 258), nz(), tip=tip, sort=("m", p24, "Descending"), units=1))
+
+    pid, vis, nz = c.new_page("staples", "The staples")
+    vis.append(v_gen(pid, "yield", "lineChart", t, {"Category": [("c", "Year")], "Series": [("c", item)], "Y": [("m", yld)]}, f, f"{yld} by year: wheat, rice, maize, soya beans, barley and sorghum", *g(0, 64, mw, 330), nz(), tip=tip,
+                     legend=True, sort=("c", "Year", "Ascending"), vfilter=(item, YIELD_ITEMS), extra=year_axis))
+    vis.append(v_gen(pid, "output", "lineChart", t, {"Category": [("c", "Year")], "Series": [("c", item)], "Y": [("m", prod)]}, f, f"{prod} by year: wheat, rice, maize, soya beans, potatoes and barley", *g(mw + gap, 64, sw, 330), nz(), tip=tip,
+                     legend=True, sort=("c", "Year", "Ascending"), vfilter=(item, STAPLES), extra=year_axis))
+    heat = v_heat(pid, t, item, decade, yld, f, f"{yld}: crop by decade (the stronger the colour, the higher the yield)", *g(0, 406, mw, 302), nz(), size=9, totals=False)
+    heat["filterConfig"] = filter_config(t, group, ["Cereals", "Roots and tubers", "Oil crops", "Sugar crops", "Pulses"], pid, "heat")
+    vis.append(heat)
+    vis.append(v_gen(pid, "area", "lineChart", t, {"Category": [("c", "Year")], "Series": [("c", item)], "Y": [("m", area)]}, f, f"{area} by year: wheat, rice, maize, soya beans, potatoes and barley", *g(mw + gap, 406, sw, 302), nz(), tip=tip,
+                     legend=True, sort=("c", "Year", "Ascending"), vfilter=(item, STAPLES), extra=year_axis))
+
+    pid, vis, nz = c.new_page("producers", "The big producers")
+    vis.append(v_treemap(pid, t, fld_col(t, country), country, p24, f[p24], f"{p24} by {lab(country)}", *g(0, 64, mw, 330), nz(), tip=tip, units=1))
+    vis.append(v_rank(pid, t, [country, region], [p24, share, growth], p24, f, "Producers: 2024 and growth since 1961", *g(mw + gap, 64, sw, 330), nz(), p24, size=9, first_width=120))
+    vis.append(v_gen(pid, "scatter", "scatterChart", t, {"Category": [("c", country)], "X": [("m", a24)], "Y": [("m", y24)], "Size": [("m", p24)], "Series": [("c", region)]}, f,
+                     "Wheat in 2024: yield (t per ha) against area harvested (million ha), a bubble for every country", *g(0, 406, mw, 302), nz(), tip=tip, legend=True, no_labels=True, vfilter=(item, ["Wheat"])))
+    vis.append(v_gen(pid, "share", "clusteredBarChart", t, {"Category": [("c", country)], "Y": [("m", share)]}, f, f"{share}: the top countries for wheat", *g(mw + gap, 406, sw, 302), nz(), tip=tip,
+                     sort=("m", share, "Descending"), vfilter=(item, ["Wheat"])))
+
+    pid, vis, nz = c.new_page("regions", "Regions")
+    vis.append(v_gen(pid, "mix", "hundredPercentStackedAreaChart", t, {"Category": [("c", "Year")], "Series": [("c", region)], "Y": [("m", prod)]}, f, f"Share of {lab(prod)} by year and {lab(region)}", *g(0, 64, mw, 330), nz(),
+                     tip=tip, legend=True, sort=("c", "Year", "Ascending"), extra=x_axis))
+    vis.append(v_gen(pid, "sub", "clusteredBarChart", t, {"Category": [("c", subregion)], "Y": [("m", p24)]}, f, f"{p24} by {lab(subregion)}", *g(mw + gap, 64, sw, 330), nz(), tip=tip, sort=("m", p24, "Descending"), units=1))
+    vis.append(v_heat(pid, t, region, group, p24, f, f"{p24}: {lab(region)} by {lab(group)}", *g(0, 406, mw, 302), nz(), size=10, totals=False))
+    vis.append(v_gen(pid, "yreg", "clusteredColumnChart", t, {"Category": [("c", region)], "Y": [("m", y24)]}, f, f"Cereal {lab(y24)} by {lab(region)}", *g(mw + gap, 406, sw, 302), nz(), tip=tip,
+                     sort=("m", y24, "Descending"), vfilter=(group, ["Cereals"])))
+
+    pid, vis, nz = c.new_page("growth", "What grew")
+    vis.append(v_gen(pid, "growth", "clusteredBarChart", t, {"Category": [("c", item)], "Y": [("m", growth)]}, f, f"{growth} by {lab(item)}", *g(0, 64, mw, 644), nz(), tip=tip, sort=("m", growth, "Descending")))
+    vis.append(v_gen(pid, "ygrowth", "clusteredBarChart", t, {"Category": [("c", item)], "Y": [("m", ygrowth)]}, f, f"{ygrowth} by {lab(item)}", *g(mw + gap, 64, sw, 330), nz(), tip=tip,
+                     sort=("m", ygrowth, "Descending"), vfilter=(group, ["Cereals", "Roots and tubers", "Oil crops", "Pulses"])))
+    vis.append(v_gen(pid, "decade", "columnChart", t, {"Category": [("c", decade)], "Series": [("c", group)], "Y": [("m", prod)]}, f, f"{prod} by {lab(decade)} and {lab(group)}", *g(mw + gap, 406, sw, 302), nz(),
+                     tip=tip, legend=True, sort=("c", decade, "Ascending"), extra={"labels": {"show": flag(False)}}))
+
+
+STAPLES = ["Wheat", "Rice", "Maize (corn)", "Soya beans", "Potatoes", "Barley"]
+YIELD_ITEMS = ["Wheat", "Rice", "Maize (corn)", "Soya beans", "Barley", "Sorghum"]
+
+
 LAYOUT_PAGES = {
     "pulse": [("overview", "Overview"), ("rhythm", "Rhythm"), ("weather", "Weather"), ("seasons", "Seasons"), ("details", "Details"), ("about", "About")],
     "flow": [("overview", "Overview"), ("patients", "Patients"), ("stay", "Stay"), ("treatment", "Treatment"), ("details", "Details"), ("about", "About")],
@@ -2892,6 +3075,9 @@ LAYOUT_PAGES = {
     "prices": [("overview", "Prices"), ("countries", "Countries"), ("basket", "Basket"), ("shock", "Shock"), ("gaps", "Gaps"), ("details", "Details"), ("about", "About")],
     "estate": [("overview", "Prices"), ("regions", "Regions"), ("homes", "Homes"), ("buyers", "Buyers"), ("local", "Local"), ("shocks", "Shocks"), ("details", "Details"), ("about", "About")],
     "plants": [("overview", "Map"), ("fuels", "Fuels"), ("countries", "Countries"), ("age", "Age"), ("giants", "Giants"), ("details", "Details"), ("about", "About")],
+    "refugees": [("overview", "Overview"), ("origins", "Origins"), ("hosts", "Hosts"), ("flows", "Flows"), ("inside", "Inside"), ("details", "Details"), ("about", "About")],
+    "recalls": [("overview", "Recalls"), ("reasons", "Reasons"), ("foods", "Foods"), ("places", "Places"), ("response", "Response"), ("details", "Details"), ("about", "About")],
+    "harvest": [("overview", "Harvest"), ("staples", "Staples"), ("producers", "Producers"), ("regions", "Regions"), ("growth", "Growth"), ("details", "Details"), ("about", "About")],
     "bump": [("overview", "Bump chart"), ("flows", "Flows"), ("table", "Rank table"), ("staying", "Staying power"), ("size", "Size"), ("details", "Details"), ("about", "About")],
 }
 LAYOUTS = {"pulse": layout_pulse, "flow": layout_flow, "lab": layout_lab, "board": layout_board, "story": layout_story, "mix": layout_mix, "atlas": layout_atlas, "macro": layout_macro, "catalog": layout_catalog, "climate": layout_climate, "pyramid": layout_pyramid, "bump": layout_bump,
@@ -2899,7 +3085,7 @@ LAYOUTS = {"pulse": layout_pulse, "flow": layout_flow, "lab": layout_lab, "board
            "nutri": layout_nutri, "orbits": layout_orbits, "transit": layout_transit,
            "world": layout_world, "holiday": layout_holiday, "bricks": layout_bricks,
            "sats": layout_sats, "roads": layout_roads, "fx": layout_fx,
-           "congress": layout_congress, "storms": layout_storms, "league": layout_league, "planets": layout_planets, "wikitop": layout_wikitop, "nations": layout_nations, "prices": layout_prices, "estate": layout_estate, "plants": layout_plants}
+           "congress": layout_congress, "storms": layout_storms, "league": layout_league, "planets": layout_planets, "wikitop": layout_wikitop, "nations": layout_nations, "prices": layout_prices, "estate": layout_estate, "plants": layout_plants, "refugees": layout_refugees, "recalls": layout_recalls, "harvest": layout_harvest}
 
 
 def theme_json():
@@ -2935,7 +3121,7 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
     labels = {"overview": "Overview", "breakdown": "Breakdown", "compare": "Compare", "trends": "Trends", "matrix": "Matrix", "details": "Details", "about": "About"}
     if layout != "classic":
         keys, labels = [k for k, _ in LAYOUT_PAGES[layout]], dict(LAYOUT_PAGES[layout])
-        if layout in ("pulse", "mix", "macro", "climate", "cycle", "quake", "desk", "grid", "transit", "world", "holiday", "sats", "roads", "fx", "congress", "storms", "league", "wikitop", "nations", "prices", "estate") and not date:
+        if layout in ("pulse", "mix", "macro", "climate", "cycle", "quake", "desk", "grid", "transit", "world", "holiday", "sats", "roads", "fx", "congress", "storms", "league", "wikitop", "nations", "prices", "estate", "refugees", "recalls", "harvest") and not date:
             sys.exit(f"the {layout} layout needs a date column")
     pid_of = {k: oid("page", k) for k in keys}
     tip_pid = oid("page", "tooltip")
@@ -3076,6 +3262,34 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
                 vis.append(v_textbox(pid, f"nav-cap-{k}", 2, 46 + i * 58, NAV_W - 4, 16, 11 + 2 * i, [(labels[k], {"fontSize": "7pt", "color": "#FFFFFF" if active else STYLE["nav_text"], "_align": "center"})]))
             vis.append(v_textbox(pid, "nav-title", CX, 6, CW, 24, 2, [(title, {"fontSize": "10pt", "color": MUTED})]))
             vis.append(v_textbox(pid, "title", CX, 26, CW, 42, nz() + 100, [(heading, {"fontSize": "20pt", "fontWeight": "bold", "color": INK})]))
+        elif STYLE["header"] == "stamp":        # a red-framed stamp box with the title and the pages as small stamps on a dark cover
+            tw = 1280 - len(keys) * 108 - 36
+            vis = [v_shape(pid, "stamp-frame", 12, 6, tw, 58, 1, TEAL), v_shape(pid, "stamp-paper", 15, 9, tw - 6, 52, 2, CARD),
+                   v_textbox(pid, "nav-title", 24, 14, tw - 24, 42, 3, [(title, {"fontSize": "17pt", "fontWeight": "bold", "color": TEAL, "fontFamily": STYLE["font"]})])]
+            bw = 102
+            for i, k in enumerate(keys):
+                active = k == key
+                bx = 1272 - (len(keys) - i) * (bw + 6) + 6
+                vis.append(v_shape(pid, f"stamp-{k}-f", bx, 16, bw, 34, 4 + i, TEAL if active else EDGE))
+                vis.append(v_shape(pid, f"stamp-{k}-p", bx + 2, 18, bw - 4, 30, 5 + i, TEAL if active else CARD))
+                vis += v_button(pid, f"nav-{k}", bx, 18, bw, 30, 20 + 2 * i, labels[k].upper(), ("page", pid_of[k]), fill=None, text_color="#FFFFFF" if active else INK, bold=active, size=9)
+        elif STYLE["header"] == "label":        # a food label: a heavy title, a thick rule and a thin one, the pages as a row of plain words
+            vis = [v_textbox(pid, "nav-title", 14, 2, 1252, 46, 2, [(title, {"fontSize": "24pt", "fontWeight": "bold", "color": INK, "fontFamily": STYLE["font"]})]),
+                   v_shape(pid, "nav-thick", 16, 50, 1248, 8, 3, INK), v_shape(pid, "nav-thin", 16, 62, 1248, 2, 3, INK)]
+            bw = 118
+            for i, k in enumerate(keys):
+                active = k == key
+                vis += v_button(pid, f"nav-{k}", 16 + i * (bw + 4), 68, bw, 26, 10 + 2 * i, labels[k], ("page", pid_of[k]), fill=INK if active else None, text_color="#FFFFFF" if active else INK, bold=True, size=10)
+        elif STYLE["header"] == "furrows":      # a wheat-coloured bar, the title in green, the pages as green buttons and three furrows of soil under the bar
+            vis = [v_shape(pid, "nav-bg", 0, 0, 1280, 62, 1, NAVY)]
+            for i, col in enumerate(("#8B5E34", "#A9743F", "#6F4A28")):
+                vis.append(v_shape(pid, f"furrow-{i}", 0, 62 + i * 8, 1280, 8, 2, col))
+            vis.append(v_textbox(pid, "nav-title", 14, 10, 1280 - len(keys) * 104 - 30, 40, 4, [(title, {"fontSize": "17pt", "fontWeight": "bold", "color": TEAL})]))
+            bw = 100
+            for i, k in enumerate(keys):
+                active = k == key
+                vis += v_button(pid, f"nav-{k}", 1272 - (len(keys) - i) * (bw + 4) + 4, 16, bw, 28, 10 + 2 * i, labels[k], ("page", pid_of[k]), fill=TEAL if active else CARD,
+                                text_color="#FFFFFF" if active else STYLE["nav_text"], bold=active, size=10)
         elif STYLE["header"] == "receipt":      # a till roll: a paper strip with the title in capitals, the pages numbered like items and a dashed rule below
             vis = [v_shape(pid, "nav-bg", 0, 0, 1280, 78, 1, NAVY),
                    v_textbox(pid, "nav-title", 14, 4, 1252, 30, 2, [(title.upper(), {"fontSize": "14pt", "fontWeight": "bold", "color": INK, "fontFamily": STYLE["font"]})]),
@@ -3492,9 +3706,9 @@ def main():
     ap.add_argument("--geo", help='geographic columns for map visuals, "Column=Category,...": for example "State=StateOrProvince,Lat=Latitude,Lon=Longitude"')
     ap.add_argument("--rows-name", default="Rows", help="name of the row-count measure, for example Patients or Wines")
     ap.add_argument("--style", choices=sorted(STYLES), default="clean",
-                    help="look of the report: receipt (till roll, monospace, dashed rule), skyline (sky-blue header with buildings), voltage (near-black with a caution-tape strip), wiki (white, grey sidebar, blue links), sunrise (cream, orange header with dropdown filters), vintage (aged paper, ink icons, a lettered title, needs --assets), capitol (parchment, navy bar with stars), cyclone (deep sea blue, floating menu), pitch (mown stripes, yellow card), blueprint (drawing-board blue, orange menu), tarmac (a bar with a yellow centre line, road-sign tabs), bank (mint paper, green bars, gold, tabs at the bottom), atlas (UN blue, tabs on a rule), riviera (sand and teal with a filter panel), brick (yellow bar with studs), meadow (cream and forest green, pages in a pill), radar (green-black with a radar disc), loop (black bar with line-coloured bullets), helpdesk (navy web app with sidebar filters), orchid (dark indigo dashboard), lilac (light lavender dashboard), laurel (black and gold, serif title), solar (indigo with a sun and an orbit of pages), basalt (light with a slim numbered rail), frost (airy ice blue, centred title), pastel (pink and lavender, floating side card), newsprint (a front page in black and red), storm (slate with a numbered rail), terminal (amber on black), garage (cream with a bottom dock),  clean (light, left menu), midnight (dark blue, filters in the header), sunset (brown and orange, tabs on top), "
+                    help="look of the report: passport (dark green cover, cream cards, a red stamp box), label (white and black with heavy rules), field (wheat header with furrows), receipt (till roll, monospace, dashed rule), skyline (sky-blue header with buildings), voltage (near-black with a caution-tape strip), wiki (white, grey sidebar, blue links), sunrise (cream, orange header with dropdown filters), vintage (aged paper, ink icons, a lettered title, needs --assets), capitol (parchment, navy bar with stars), cyclone (deep sea blue, floating menu), pitch (mown stripes, yellow card), blueprint (drawing-board blue, orange menu), tarmac (a bar with a yellow centre line, road-sign tabs), bank (mint paper, green bars, gold, tabs at the bottom), atlas (UN blue, tabs on a rule), riviera (sand and teal with a filter panel), brick (yellow bar with studs), meadow (cream and forest green, pages in a pill), radar (green-black with a radar disc), loop (black bar with line-coloured bullets), helpdesk (navy web app with sidebar filters), orchid (dark indigo dashboard), lilac (light lavender dashboard), laurel (black and gold, serif title), solar (indigo with a sun and an orbit of pages), basalt (light with a slim numbered rail), frost (airy ice blue, centred title), pastel (pink and lavender, floating side card), newsprint (a front page in black and red), storm (slate with a numbered rail), terminal (amber on black), garage (cream with a bottom dock),  clean (light, left menu), midnight (dark blue, filters in the header), sunset (brown and orange, tabs on top), "
                          "violet (purple, left menu), neon (black with cyan, tabs at the bottom), paper (cream, serif headline), bordeaux (burgundy rail on the right)")
-    ap.add_argument("--layout", choices=["classic", "pulse", "flow", "lab", "board", "story", "mix", "atlas", "macro", "catalog", "climate", "pyramid", "bump", "people", "cycle", "quake", "desk", "market", "grid", "nutri", "orbits", "transit", "world", "holiday", "bricks", "sats", "roads", "fx", "congress", "storms", "league", "planets", "wikitop", "nations", "prices", "estate", "plants"], default="classic",
+    ap.add_argument("--layout", choices=["classic", "pulse", "flow", "lab", "board", "story", "mix", "atlas", "macro", "catalog", "climate", "pyramid", "bump", "people", "cycle", "quake", "desk", "market", "grid", "nutri", "orbits", "transit", "world", "holiday", "bricks", "sats", "roads", "fx", "congress", "storms", "league", "planets", "wikitop", "nations", "prices", "estate", "plants", "refugees", "recalls", "harvest"], default="classic",
                     help="which pages and charts: classic (bars, donut, scatter, matrices), pulse (time series: combo, heat map, stacked area, gauge), "
                          "flow (categories: funnel, ribbon, waterfall, 100%% stacked), lab (numeric columns: gauge, small multiples, scatter by group), "
                          "board (a ranked table with data bars, actual against target), story (insight cards beside the charts), mix (stacked columns and bars, air-quality bands), "
@@ -3506,7 +3720,7 @@ def main():
                          "nutri (a food composition table: macros, rankings, minerals), orbits (near-Earth objects: orbit space, sizes, discoveries), transit (a rail system: recovery, stations, lines), "
                          "world (country demography with a play-axis bubble chart), holiday (tourism seasons and the COVID dip), bricks (a set catalogue: themes, sizes, giants), "
                          "sats (a satellite catalogue: orbits, constellations, countries), roads (road collisions: time, conditions, speed, places), fx (exchange rates: strength, volatility, lifespans), "
-                         "wikitop (the most viewed articles of an encyclopedia: traffic, stars, evergreens, calendar), nations (countries over time: wealth, a play-axis bubble chart, internet, electricity, carbon), prices (inflation by country and category: a country-by-year heat map, the basket, the 2022 shock), estate (house prices by area and month: nations, regions, home types, buyers, local authorities, booms and busts), plants (power plants: a world map of cells, fuels, countries, age, giants), planets (a catalogue of planets with the picture style vintage: found each year by method, kinds of world, neighbours), congress (a legislature: seats, ideology, ages, careers), storms (tropical cyclones: seasons, tracks, intensity, records), league (a football league: table, points, style, referees), "
+                         "wikitop (the most viewed articles of an encyclopedia: traffic, stars, evergreens, calendar), nations (countries over time: wealth, a play-axis bubble chart, internet, electricity, carbon), prices (inflation by country and category: a country-by-year heat map, the basket, the 2022 shock), estate (house prices by area and month: nations, regions, home types, buyers, local authorities, booms and busts), plants (power plants: a world map of cells, fuels, countries, age, giants), refugees (forced displacement: origins, hosts, flows between regions, people inside their own country and returns), recalls (food recalls: reasons, foods, a state tile map, how fast firms act), harvest (crops and livestock: staples and yields, producers, regions, growth since 1961), planets (a catalogue of planets with the picture style vintage: found each year by method, kinds of world, neighbours), congress (a legislature: seats, ideology, ages, careers), storms (tropical cyclones: seasons, tracks, intensity, records), league (a football league: table, points, style, referees), "
                          "atlas (a tile-grid map and a dot map with a ranking), macro (latest values and changes, rates, cycles), catalog (a vehicle catalogue: brands, engines, electric)")
     ap.add_argument("--insight", action="append", help='for the story layout: an insight card as "BIG NUMBER|sentence", repeatable (six are used)')
     ap.add_argument("--measure", action="append", help='custom DAX measure "Name=DAX|format" ({T} = table name); custom measures are used first in cards and charts')
