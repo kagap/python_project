@@ -510,6 +510,16 @@ STYLES = {
                   EDGE="#DDD8BE", nav_text="#3F5A2E", nav_active_text="#FFFFFF", radius=8, border=1, dark=False, title_card=False, top_slicers=False,
                   callout="TEAL", heat=("#F6F2E2", "#B7D59A", "#3F7D3A"), heat_text="ink", donut_bottom=True,
                   series=["#3F7D3A", "#B5651D", "#2F7F9E", "#C9A227", "#8E4A2F", "#7A9A3B", "#6B5B95", "#9C9C8E"]),
+    # a night sky: near-black blue, a sky strip with stars and a comet under the bar, ember orange and gold (meteorites)
+    "ember": dict(nav="top", header="impact", top=100, NAVY="#0B0F1A", TEAL="#FF8A3D", ACCENT="#FFD166", INK="#E8EEF9", MUTED="#8EA0BF", BG="#070B14", CARD="#101828",
+                  EDGE="#22304A", nav_text="#C9D4EA", nav_active_text="#0B0F1A", radius=8, border=1, dark=True, title_card=False, top_slicers=False,
+                  callout="TEAL", heat=("#101828", "#6B3A1A", "#C8541A"), heat_text="ink", donut_bottom=True,
+                  series=["#FF8A3D", "#4DA3FF", "#FFD166", "#9B8CFF", "#4FD1C5", "#FF5C7A", "#A3E635", "#94A3B8"]),
+    # warming stripes: a dark slate bar with a row of stripes under it, one for every year and coloured from the data (--stripes), blue to red on a warm grey page (temperatures)
+    "warming": dict(nav="top", header="stripes", top=100, NAVY="#1B2430", TEAL="#C0392B", ACCENT="#2E6DA4", INK="#1F2933", MUTED="#6B7785", BG="#F3F0EA", CARD="#FFFFFF",
+                    EDGE="#DCD6CB", nav_text="#E6EBF2", nav_active_text="#FFFFFF", radius=6, border=1, dark=False, title_card=False, top_slicers=False,
+                    callout="TEAL", heat=("#2F6DB5", "#F7F7F7", "#C0392B"), heat_text="ink", donut_bottom=True,
+                    series=["#C0392B", "#2E6DA4", "#E67E22", "#16A085", "#8E44AD", "#7F8C8D", "#D4AC0D", "#1F618D"]),
     # warm white with a burgundy rail on the right-hand side
     "bordeaux": dict(nav="right", nav_w=180, NAVY="#4A1424", TEAL="#8C2740", ACCENT="#C9A227", INK="#2B1A1F", MUTED="#7A6168", BG="#F6F1EE", CARD="#FFFFFF",
                      EDGE="#E6D9D4", nav_text="#E8CDD3", nav_active_text="#4A1424", radius=10, border=1, dark=False, title_card=False, top_slicers=False,
@@ -3039,6 +3049,130 @@ STAPLES = ["Wheat", "Rice", "Maize (corn)", "Soya beans", "Potatoes", "Barley"]
 YIELD_ITEMS = ["Wheat", "Rice", "Maize (corn)", "Soya beans", "Barley", "Sorghum"]
 
 
+def v_stripes(page, table, rows_col, cols_col, measure, fmts, title, x, y, w, h, z, size=3, padding=3):
+    """Warming stripes: a matrix of rows by years whose cells are painted by a diverging colour scale of `measure` (three colours of the style) and carry no readable text."""
+    lo, mid, hi = STYLE["heat"]
+
+    def colour(c):
+        return {"color": {"Literal": {"Value": "'" + c + "'"}}}
+    rule = {"solid": {"color": {"expr": {"FillRule": {"Input": fld_meas(table, measure), "FillRule": {"linearGradient3": {
+        "min": colour(lo), "mid": colour(mid), "max": colour(hi), "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'asZero'"}}}}}}}}}}
+    objects = grid_objects(size)
+    objects["columnHeaders"] = [{"properties": {"fontColor": solid(CARD), "backColor": solid(CARD), "fontSize": num(1)}}]
+    objects["rowHeaders"] = [{"properties": {"fontColor": solid(INK), "backColor": solid(CARD), "fontSize": num(9)}}]
+    objects["values"].append({"properties": {"backColor": rule, "fontColor": rule, "fontSize": num(size)}, "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": f"{table}.{measure}"}})
+    objects["subTotals"] = [{"properties": {"rowSubtotals": flag(False), "columnSubtotals": flag(False)}}]
+    objects["grid"] = [{"properties": {"gridVertical": flag(False), "gridHorizontal": flag(False), "rowPadding": num(padding), "outlineColor": solid(CARD)}}]
+    state = {"Rows": {"projections": [proj(fld_col(table, rows_col), table, rows_col, active=True)]},
+             "Columns": {"projections": [proj(fld_col(table, cols_col), table, cols_col, active=True)]},
+             "Values": {"projections": [proj(fld_meas(table, measure), table, measure, fmts[measure])]}}
+    v = {"visualType": "pivotTable", "query": {"queryState": state}, "objects": objects, "visualContainerObjects": card_objects(title), "drillFilterOtherVisuals": True}
+    return container(page, f"stripes-{rows_col}-{cols_col}", x, y, w, h, z, v)
+
+
+TYPE_COLOURS = {"Ordinary chondrite": "#FF8A3D", "Achondrite (asteroids)": "#4DA3FF", "Carbonaceous chondrite": "#9B8CFF", "Iron": "#E8EEF9", "Enstatite chondrite": "#4FD1C5",
+                "From the Moon or Mars": "#FF5C7A", "Stony-iron": "#FFD166", "Other chondrite": "#A3E635", "Other or ungrouped": "#94A3B8"}
+LOCATED_AREAS = ["Antarctica", "Arabian Peninsula (Oman, Saudi Arabia, Yemen)", "Sahara and North Africa", "Australia", "Europe", "Africa south of the Sahara", "Asia", "North America", "South America", "Elsewhere"]
+TOP_AREAS = ["Antarctica", "Arabian Peninsula (Oman, Saudi Arabia, Yemen)", "Sahara and North Africa", "North America", "Australia"]
+
+
+def layout_meteorites(c):
+    """Meteorites (one row a meteorite; NASA Meteorite Landings, 860-2013): dims = type group, fall, area, mass class, decade, class; needs a date (so Year and Month; rows without a year have no date) and columns Mass_g, Lat,
+    Lon and Cell; measures: 1 meteorites, 2 total mass (tonnes), 3 heaviest (kg), 4 median mass (g), 5 seen to fall, 6 found on the ground, 7 share seen to fall, 8 iron share, 9 cell longitude, 10 cell latitude,
+    11 mass in kg (log10), 12 oldest record (year), 13 heaviest (tonnes), 14 Antarctic share. Pages: Map, Timeline, Types, Places, Giants."""
+    t, f, g, tip, gap = c.table, c.fmts, c.g, c.tip, c.gap
+    tgroup, fall, area, mclass, decade, cls = (c.d(i) for i in range(6))
+    n, tmass, heavy, median, fell, found, fshare, iron, lon, lat, logm, oldest, heavy_t, antarctic = (c.m(i) for i in range(14))
+    mw = round(CW * 0.61)
+    sw = CW - mw - gap
+    year_axis = {"categoryAxis": {"axisType": tx("Scalar"), "start": num(1800), "end": num(2013)}}
+    pid, vis, nz = c.new_page("overview", c.title)
+    kpi_row(c, pid, vis, nz, [n, tmass, heavy_t, fshare, antarctic], h=90, spark=0, plain=[n], prec=[tmass, heavy_t, fshare, antarctic])
+    vis.append(v_gen(pid, "map", "scatterChart", t, {"Category": [("c", "Cell")], "X": [("m", lon)], "Y": [("m", lat)], "Size": [("m", n)], "Series": [("c", tgroup)]}, f,
+                    "Where they were found: a dot for every 2-degree cell and type (size: number of meteorites; colour: type)", *g(0, 166, CW, 542), nz(), tip=tip, legend=True,
+                    no_labels=True, ranges=((-180, 180), (-90, 90)), colors=(tgroup, TYPE_COLOURS), vfilter=(area, LOCATED_AREAS)))
+
+    pid, vis, nz = c.new_page("timeline", "Found over time")
+    vis.append(v_gen(pid, "years", "columnChart", t, {"Category": [("c", "Year")], "Series": [("c", fall)], "Y": [("m", n)]}, f, f"{n} by year ({lab(fall)})", *g(0, 64, mw, 330), nz(), tip=tip, legend=True,
+                     sort=("c", "Year", "Ascending"), extra=year_axis))
+    vis.append(v_gen(pid, "decades", "clusteredColumnChart", t, {"Category": [("c", decade)], "Y": [("m", n)]}, f, f"{n} by {lab(decade)} (from 1800)", *g(mw + gap, 64, sw, 330), nz(), tip=tip, sort=("c", decade, "Ascending"), units=1,
+                     vfilter=(decade, [f"{d}s" for d in range(1800, 2020, 10)])))
+    vis.append(v_gen(pid, "areas", "lineChart", t, {"Category": [("c", "Year")], "Series": [("c", area)], "Y": [("m", n)]}, f, f"{n} by year and {lab(area)}", *g(0, 406, mw, 302), nz(), tip=tip, legend=True,
+                     sort=("c", "Year", "Ascending"), vfilter=(area, TOP_AREAS), extra={"categoryAxis": {"axisType": tx("Scalar"), "start": num(1960), "end": num(2013)}, "valueAxis": {"labelDisplayUnits": num(1)}}))
+    vis.append(v_gen(pid, "fell", "lineChart", t, {"Category": [("c", "Year")], "Y": [("m", fell)]}, f, f"{fell} by year", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("c", "Year", "Ascending"), extra=year_axis))
+
+    pid, vis, nz = c.new_page("types", "What they are made of")
+    vis.append(v_treemap(pid, t, fld_col(t, tgroup), tgroup, n, f[n], f"{n} by {lab(tgroup)}", *g(0, 64, mw, 330), nz(), tip=tip, units=1))
+    vis.append(v_gen(pid, "share", "clusteredBarChart", t, {"Category": [("c", tgroup)], "Y": [("m", fshare)]}, f, f"{fshare} by {lab(tgroup)}", *g(mw + gap, 64, sw, 330), nz(), tip=tip, sort=("m", fshare, "Descending")))
+    vis.append(v_rank(pid, t, [cls], [n, tmass, heavy], n, f, "The classes: the most common first", *g(0, 406, mw, 302), nz(), n, size=10, first_width=140))
+    vis.append(v_gen(pid, "mass", "clusteredColumnChart", t, {"Category": [("c", mclass)], "Y": [("m", n)]}, f, f"{n} by {lab(mclass)}", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("c", mclass, "Ascending"), units=1))
+
+    pid, vis, nz = c.new_page("places", "Where they are picked up")
+    vis.append(v_gen(pid, "area", "clusteredBarChart", t, {"Category": [("c", area)], "Y": [("m", n)]}, f, f"{n} by {lab(area)}", *g(0, 64, mw, 330), nz(), tip=tip, sort=("m", n, "Descending"), units=1))
+    vis.append(v_gen(pid, "mass", "clusteredBarChart", t, {"Category": [("c", area)], "Y": [("m", tmass)]}, f, f"{tmass} by {lab(area)}", *g(mw + gap, 64, sw, 330), nz(), tip=tip, sort=("m", tmass, "Descending")))
+    heat = v_heat(pid, t, area, decade, n, f, f"{n}: {lab(area)} by {lab(decade)}", *g(0, 406, mw, 302), nz(), size=9, totals=False)
+    heat["filterConfig"] = filter_config(t, decade, ["1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s"], pid, "heat")
+    vis.append(heat)
+    vis.append(v_rank(pid, t, [area], [n, tmass, heavy, fshare], n, f, "Areas compared", *g(mw + gap, 406, sw, 302), nz(), n, size=9, first_width=150))
+
+    pid, vis, nz = c.new_page("giants", "The heaviest")
+    vis.append(v_rank(pid, t, ["Name", fall, tgroup], [heavy], heavy, f, "The heaviest meteorites (kg)", *g(0, 64, mw, 330), nz(), heavy, size=10, first_width=120))
+    vis.append(v_gen(pid, "scatter", "scatterChart", t, {"Category": [("c", "Name")], "X": [("c", "Year")], "Y": [("m", logm)], "Series": [("c", tgroup)]}, f,
+                    f"The 100 kg and over: year (across) against {lab(logm)} (up), a dot for each", *g(mw + gap, 64, sw, 330), nz(), tip=tip, legend=True, no_labels=True, vfilter=(mclass, ["5 100 kg and over"]), colors=(tgroup, TYPE_COLOURS)))
+    vis.append(v_gen(pid, "tmass", "clusteredBarChart", t, {"Category": [("c", tgroup)], "Y": [("m", tmass)]}, f, f"{tmass} by {lab(tgroup)}", *g(0, 406, mw, 302), nz(), tip=tip, sort=("m", tmass, "Descending"),
+                     colors=(tgroup, TYPE_COLOURS)))
+    vis.append(v_gen(pid, "median", "clusteredColumnChart", t, {"Category": [("c", tgroup)], "Y": [("m", median)]}, f, f"{median} by {lab(tgroup)}", *g(mw + gap, 406, sw, 302), nz(), tip=tip,
+                     sort=("m", median, "Descending"), colors=(tgroup, TYPE_COLOURS), units=1))
+
+
+def layout_cities(c):
+    """Warming of big cities (one row a city and a month; NOAA GHCN-M v4, 1850-2026): dims = continent, country, city, climate zone, season, period; needs a date (so Year and Month) and columns Temp, Anomaly,
+    Latitude and Decade; measures: 1 average temperature, 2 anomaly, 3 cities, 4 anomaly 2001-2025, 5 anomaly 1951-1980, 6 warming since 1951-1980, 7 anomaly in 2025, 8 anomaly capped for the colours,
+    9 share of warm months, 10 years of record, 11 latitude (average), 12 anomaly 1901-1930, 13 warming since 1901-1930, 14 warmest year, 15 coldest year, 16 share of warm months since 2001. Pages: Stripes, Cities, Decades, Seasons, Records."""
+    t, f, g, tip, gap = c.table, c.fmts, c.g, c.tip, c.gap
+    continent, country, city, zone, season, period = (c.d(i) for i in range(6))
+    temp, anom, ncity, a2001, a1951, warm51, a25, anom_col, warm_share, nyears, lat, a1901, warm01, hottest, coldest, warm_now = (c.m(i) for i in range(16))
+    mw = round(CW * 0.61)
+    sw = CW - mw - gap
+    year_axis = {"categoryAxis": {"axisType": tx("Scalar"), "start": num(1850), "end": num(2026)}}
+    pid, vis, nz = c.new_page("overview", c.title)
+    kpi_row(c, pid, vis, nz, [ncity, a25, warm51, hottest, warm_now], h=90, spark=0, plain=[ncity], prec=[a25, warm51, hottest, warm_now])
+    stripes = v_stripes(pid, t, continent, "Year", anom_col, f, f"The warming stripes of every continent, 1926 to 2025 (blue: colder than 1961-1990, red: warmer)", *g(0, 164, CW, 150), nz())
+    extra_filter(stripes, t, "Year", list(range(1926, 2026)), pid, "stripes")
+    vis.append(stripes)
+    vis.append(v_gen(pid, "line", "lineChart", t, {"Category": [("c", "Year")], "Y": [("m", anom)]}, f, f"{anom} by year, average of all cities", *g(0, 326, mw, 186), nz(), tip=tip, sort=("c", "Year", "Ascending"), extra=year_axis))
+    vis.append(v_gen(pid, "decade", "clusteredColumnChart", t, {"Category": [("c", "Decade")], "Y": [("m", anom)]}, f, f"{anom} by decade", *g(mw + gap, 326, sw, 186), nz(), tip=tip, sort=("c", "Decade", "Ascending")))
+    vis.append(v_gen(pid, "cont", "clusteredBarChart", t, {"Category": [("c", continent)], "Y": [("m", warm51)]}, f, f"{warm51} by {lab(continent)}", *g(0, 524, mw, 184), nz(), tip=tip, sort=("m", warm51, "Descending")))
+    vis.append(v_gen(pid, "zone", "clusteredColumnChart", t, {"Category": [("c", zone)], "Y": [("m", warm51)]}, f, f"{warm51} by {lab(zone)}", *g(mw + gap, 524, sw, 184), nz(), tip=tip, sort=("c", zone, "Ascending")))
+
+    pid, vis, nz = c.new_page("cities", "City by city")
+    vis.append(v_rank(pid, t, [city, country], [a1951, a2001, warm51, nyears], warm51, f, "Cities: how much warmer 2001-2025 is than 1951-1980", *g(0, 64, mw, 644), nz(), warm51, size=9, first_width=130))
+    vis.append(v_gen(pid, "scatter", "scatterChart", t, {"Category": [("c", city)], "X": [("m", lat)], "Y": [("m", warm51)], "Series": [("c", continent)]}, f, f"{warm51} against {lab(lat)}", *g(mw + gap, 64, sw, 330), nz(),
+                     tip=tip, legend=True))
+    vis.append(v_gen(pid, "years", "clusteredBarChart", t, {"Category": [("c", city)], "Y": [("m", nyears)]}, f, f"{nyears} by {lab(city)} (how long each record is)", *g(mw + gap, 406, sw, 302), nz(), tip=tip,
+                     sort=("m", nyears, "Descending")))
+
+    pid, vis, nz = c.new_page("decades", "Every city, every decade")
+    vis.append(v_heat(pid, t, city, "Decade", anom, f, f"{anom}: city by decade (blue: colder than 1961-1990, red: warmer)", *g(0, 64, mw, 644), nz(), color_measure=anom_col, size=8, totals=False))
+    vis.append(v_gen(pid, "share", "clusteredColumnChart", t, {"Category": [("c", "Decade")], "Y": [("m", warm_share)]}, f, f"{warm_share} by decade", *g(mw + gap, 64, sw, 330), nz(), tip=tip, sort=("c", "Decade", "Ascending")))
+    vis.append(v_gen(pid, "since01", "clusteredBarChart", t, {"Category": [("c", continent)], "Y": [("m", warm01)]}, f, f"{warm01} by {lab(continent)}", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("m", warm01, "Descending")))
+
+    pid, vis, nz = c.new_page("seasons", "Winters and summers")
+    vis.append(v_gen(pid, "lines", "lineChart", t, {"Category": [("c", "Year")], "Series": [("c", season)], "Y": [("m", anom)]}, f, f"{anom} by year and {lab(season)}", *g(0, 64, mw, 330), nz(), tip=tip, legend=True,
+                     sort=("c", "Year", "Ascending"), extra={"categoryAxis": {"axisType": tx("Scalar"), "start": num(1900), "end": num(2026)}}))
+    vis.append(v_gen(pid, "period", "clusteredColumnChart", t, {"Category": [("c", season)], "Series": [("c", period)], "Y": [("m", anom)]}, f, f"{anom} by {lab(season)} and {lab(period)}", *g(mw + gap, 64, sw, 330), nz(),
+                     tip=tip, legend=True, sort=("c", season, "Ascending")))
+    vis.append(v_heat(pid, t, season, "Decade", anom, f, f"{anom}: {lab(season)} by decade", *g(0, 406, mw, 302), nz(), color_measure=anom_col, size=9, totals=False))
+    vis.append(v_gen(pid, "warm", "clusteredBarChart", t, {"Category": [("c", season)], "Y": [("m", warm51)]}, f, f"{warm51} by {lab(season)}", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("m", warm51, "Descending")))
+
+    pid, vis, nz = c.new_page("records", "The warmest and coldest years")
+    vis.append(v_rank(pid, t, ["Year"], [anom, ncity], anom, f, "The warmest years (the average of the cities that have the year; 2026 is January to November)", *g(0, 64, mw, 330), nz(), anom, size=10, first_width=80, vfilter=("Year", list(range(1900, 2027)))))
+    vis.append(v_rank(pid, t, ["Year"], [anom, ncity], anom, f, "The coldest years", *g(mw + gap, 64, sw, 330), nz(), anom, size=10, first_width=70, direction="Ascending", vfilter=("Year", list(range(1900, 2027)))))
+    vis.append(v_gen(pid, "share", "lineChart", t, {"Category": [("c", "Year")], "Y": [("m", warm_share)]}, f, f"{warm_share} by year", *g(0, 406, mw, 302), nz(), tip=tip, sort=("c", "Year", "Ascending"),
+                     extra={"categoryAxis": {"axisType": tx("Scalar"), "start": num(1900), "end": num(2026)}}))
+    vis.append(v_gen(pid, "temp", "clusteredColumnChart", t, {"Category": [("c", city)], "Y": [("m", temp)]}, f, f"{temp} by {lab(city)}, all years", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("m", temp, "Descending")))
+
+
 LAYOUT_PAGES = {
     "pulse": [("overview", "Overview"), ("rhythm", "Rhythm"), ("weather", "Weather"), ("seasons", "Seasons"), ("details", "Details"), ("about", "About")],
     "flow": [("overview", "Overview"), ("patients", "Patients"), ("stay", "Stay"), ("treatment", "Treatment"), ("details", "Details"), ("about", "About")],
@@ -3078,6 +3212,8 @@ LAYOUT_PAGES = {
     "refugees": [("overview", "Overview"), ("origins", "Origins"), ("hosts", "Hosts"), ("flows", "Flows"), ("inside", "Inside"), ("details", "Details"), ("about", "About")],
     "recalls": [("overview", "Recalls"), ("reasons", "Reasons"), ("foods", "Foods"), ("places", "Places"), ("response", "Response"), ("details", "Details"), ("about", "About")],
     "harvest": [("overview", "Harvest"), ("staples", "Staples"), ("producers", "Producers"), ("regions", "Regions"), ("growth", "Growth"), ("details", "Details"), ("about", "About")],
+    "meteorites": [("overview", "Map"), ("timeline", "Timeline"), ("types", "Types"), ("places", "Places"), ("giants", "Giants"), ("details", "Details"), ("about", "About")],
+    "cities": [("overview", "Stripes"), ("cities", "Cities"), ("decades", "Decades"), ("seasons", "Seasons"), ("records", "Records"), ("details", "Details"), ("about", "About")],
     "bump": [("overview", "Bump chart"), ("flows", "Flows"), ("table", "Rank table"), ("staying", "Staying power"), ("size", "Size"), ("details", "Details"), ("about", "About")],
 }
 LAYOUTS = {"pulse": layout_pulse, "flow": layout_flow, "lab": layout_lab, "board": layout_board, "story": layout_story, "mix": layout_mix, "atlas": layout_atlas, "macro": layout_macro, "catalog": layout_catalog, "climate": layout_climate, "pyramid": layout_pyramid, "bump": layout_bump,
@@ -3085,7 +3221,7 @@ LAYOUTS = {"pulse": layout_pulse, "flow": layout_flow, "lab": layout_lab, "board
            "nutri": layout_nutri, "orbits": layout_orbits, "transit": layout_transit,
            "world": layout_world, "holiday": layout_holiday, "bricks": layout_bricks,
            "sats": layout_sats, "roads": layout_roads, "fx": layout_fx,
-           "congress": layout_congress, "storms": layout_storms, "league": layout_league, "planets": layout_planets, "wikitop": layout_wikitop, "nations": layout_nations, "prices": layout_prices, "estate": layout_estate, "plants": layout_plants, "refugees": layout_refugees, "recalls": layout_recalls, "harvest": layout_harvest}
+           "congress": layout_congress, "storms": layout_storms, "league": layout_league, "planets": layout_planets, "wikitop": layout_wikitop, "nations": layout_nations, "prices": layout_prices, "estate": layout_estate, "plants": layout_plants, "refugees": layout_refugees, "recalls": layout_recalls, "harvest": layout_harvest, "meteorites": layout_meteorites, "cities": layout_cities}
 
 
 def theme_json():
@@ -3121,7 +3257,7 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
     labels = {"overview": "Overview", "breakdown": "Breakdown", "compare": "Compare", "trends": "Trends", "matrix": "Matrix", "details": "Details", "about": "About"}
     if layout != "classic":
         keys, labels = [k for k, _ in LAYOUT_PAGES[layout]], dict(LAYOUT_PAGES[layout])
-        if layout in ("pulse", "mix", "macro", "climate", "cycle", "quake", "desk", "grid", "transit", "world", "holiday", "sats", "roads", "fx", "congress", "storms", "league", "wikitop", "nations", "prices", "estate", "refugees", "recalls", "harvest") and not date:
+        if layout in ("pulse", "mix", "macro", "climate", "cycle", "quake", "desk", "grid", "transit", "world", "holiday", "sats", "roads", "fx", "congress", "storms", "league", "wikitop", "nations", "prices", "estate", "refugees", "recalls", "harvest", "meteorites", "cities") and not date:
             sys.exit(f"the {layout} layout needs a date column")
     pid_of = {k: oid("page", k) for k in keys}
     tip_pid = oid("page", "tooltip")
@@ -3262,6 +3398,34 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
                 vis.append(v_textbox(pid, f"nav-cap-{k}", 2, 46 + i * 58, NAV_W - 4, 16, 11 + 2 * i, [(labels[k], {"fontSize": "7pt", "color": "#FFFFFF" if active else STYLE["nav_text"], "_align": "center"})]))
             vis.append(v_textbox(pid, "nav-title", CX, 6, CW, 24, 2, [(title, {"fontSize": "10pt", "color": MUTED})]))
             vis.append(v_textbox(pid, "title", CX, 26, CW, 42, nz() + 100, [(heading, {"fontSize": "20pt", "fontWeight": "bold", "color": INK})]))
+        elif STYLE["header"] == "impact":       # a dark bar with the title and the pages, a night-sky strip under it with stars and a comet
+            vis = [v_shape(pid, "nav-bg", 0, 0, 1280, 56, 1, NAVY), v_shape(pid, "sky", 0, 56, 1280, 34, 1, "#04060D")]
+            for i in range(46):
+                sz = 2 if i % 3 else 3
+                vis.append(v_shape(pid, f"star-{i}", 8 + (i * 97) % 1240, 60 + (i * 53) % 26, sz, sz, 2, "#8EA0BF" if i % 4 else "#E8EEF9", shape="oval"))
+            for j in range(18):
+                d = 14 - j * 0.6
+                col = "#FFFFFF" if j == 0 else ["#FFD166", "#FFB347", "#FF8A3D", "#E0702A", "#B8581E", "#8A4318"][min(5, (j - 1) // 3)]
+                vis.append(v_shape(pid, f"comet-{j}", 1190 - j * 26, 73 - d / 2 + j * 0.4, d, d, 3, col, shape="oval"))
+            vis.append(v_textbox(pid, "nav-title", 14, 10, 1280 - len(keys) * 104 - 30, 40, 4, [(title, {"fontSize": "17pt", "fontWeight": "bold", "color": "#FFFFFF"})]))
+            bw = 100
+            for i, k in enumerate(keys):
+                active = k == key
+                vis += v_button(pid, f"nav-{k}", 1272 - (len(keys) - i) * (bw + 4) + 4, 14, bw, 28, 10 + 2 * i, labels[k], ("page", pid_of[k]), fill=TEAL if active else CARD,
+                                text_color=STYLE["nav_active_text"] if active else STYLE["nav_text"], bold=active, size=10)
+        elif STYLE["header"] == "stripes":      # a dark bar with the title, the pages and a caption, and one stripe for every year under it, coloured from the data
+            cols = STYLE.get("stripes") or ["#9AA7B8"] * 60
+            sw_ = 1280 / len(cols)
+            vis = [v_shape(pid, "nav-bg", 0, 0, 1280, 54, 1, NAVY)]
+            for i, col in enumerate(cols):
+                vis.append(v_shape(pid, f"stripe-{i}", i * sw_, 54, sw_ + 0.6, 32, 2, col))
+            vis.append(v_textbox(pid, "nav-title", 14, 4, 1280 - len(keys) * 104 - 30, 30, 4, [(title, {"fontSize": "16pt", "fontWeight": "bold", "color": "#FFFFFF"})]))
+            vis.append(v_textbox(pid, "nav-cap", 14, 32, 700, 20, 5, [("One stripe for every year, 1926 (left) to 2025 (right): blue colder, red warmer than 1961-1990", {"fontSize": "7pt", "color": "#9AA7B8"})]))
+            bw = 100
+            for i, k in enumerate(keys):
+                active = k == key
+                vis += v_button(pid, f"nav-{k}", 1272 - (len(keys) - i) * (bw + 4) + 4, 12, bw, 28, 10 + 2 * i, labels[k], ("page", pid_of[k]), fill=TEAL if active else "#2B3646",
+                                text_color="#FFFFFF" if active else STYLE["nav_text"], bold=active, size=10)
         elif STYLE["header"] == "stamp":        # a red-framed stamp box with the title and the pages as small stamps on a dark cover
             tw = 1280 - len(keys) * 108 - 36
             vis = [v_shape(pid, "stamp-frame", 12, 6, tw, 58, 1, TEAL), v_shape(pid, "stamp-paper", 15, 9, tw - 6, 52, 2, CARD),
@@ -3702,13 +3866,14 @@ def main():
     ap.add_argument("--metrics", help="comma-separated numeric columns to build measures for")
     ap.add_argument("--dims", help="comma-separated categorical columns to use as slicers and chart axes")
     ap.add_argument("--culture", default="en-US")
+    ap.add_argument("--stripes", help="a text file with comma-separated hex colours, one for every year, for the header of the warming style")
     ap.add_argument("--assets", help="a folder with the pictures of a picture style (paper.jpg, title.png, icon_*.png, mascot.png, trail.png: see pbiart_atlas.py)")
     ap.add_argument("--geo", help='geographic columns for map visuals, "Column=Category,...": for example "State=StateOrProvince,Lat=Latitude,Lon=Longitude"')
     ap.add_argument("--rows-name", default="Rows", help="name of the row-count measure, for example Patients or Wines")
     ap.add_argument("--style", choices=sorted(STYLES), default="clean",
-                    help="look of the report: passport (dark green cover, cream cards, a red stamp box), label (white and black with heavy rules), field (wheat header with furrows), receipt (till roll, monospace, dashed rule), skyline (sky-blue header with buildings), voltage (near-black with a caution-tape strip), wiki (white, grey sidebar, blue links), sunrise (cream, orange header with dropdown filters), vintage (aged paper, ink icons, a lettered title, needs --assets), capitol (parchment, navy bar with stars), cyclone (deep sea blue, floating menu), pitch (mown stripes, yellow card), blueprint (drawing-board blue, orange menu), tarmac (a bar with a yellow centre line, road-sign tabs), bank (mint paper, green bars, gold, tabs at the bottom), atlas (UN blue, tabs on a rule), riviera (sand and teal with a filter panel), brick (yellow bar with studs), meadow (cream and forest green, pages in a pill), radar (green-black with a radar disc), loop (black bar with line-coloured bullets), helpdesk (navy web app with sidebar filters), orchid (dark indigo dashboard), lilac (light lavender dashboard), laurel (black and gold, serif title), solar (indigo with a sun and an orbit of pages), basalt (light with a slim numbered rail), frost (airy ice blue, centred title), pastel (pink and lavender, floating side card), newsprint (a front page in black and red), storm (slate with a numbered rail), terminal (amber on black), garage (cream with a bottom dock),  clean (light, left menu), midnight (dark blue, filters in the header), sunset (brown and orange, tabs on top), "
+                    help="look of the report: ember (night sky with a comet), warming (stripes of the years in the header, see --stripes), passport (dark green cover, cream cards, a red stamp box), label (white and black with heavy rules), field (wheat header with furrows), receipt (till roll, monospace, dashed rule), skyline (sky-blue header with buildings), voltage (near-black with a caution-tape strip), wiki (white, grey sidebar, blue links), sunrise (cream, orange header with dropdown filters), vintage (aged paper, ink icons, a lettered title, needs --assets), capitol (parchment, navy bar with stars), cyclone (deep sea blue, floating menu), pitch (mown stripes, yellow card), blueprint (drawing-board blue, orange menu), tarmac (a bar with a yellow centre line, road-sign tabs), bank (mint paper, green bars, gold, tabs at the bottom), atlas (UN blue, tabs on a rule), riviera (sand and teal with a filter panel), brick (yellow bar with studs), meadow (cream and forest green, pages in a pill), radar (green-black with a radar disc), loop (black bar with line-coloured bullets), helpdesk (navy web app with sidebar filters), orchid (dark indigo dashboard), lilac (light lavender dashboard), laurel (black and gold, serif title), solar (indigo with a sun and an orbit of pages), basalt (light with a slim numbered rail), frost (airy ice blue, centred title), pastel (pink and lavender, floating side card), newsprint (a front page in black and red), storm (slate with a numbered rail), terminal (amber on black), garage (cream with a bottom dock),  clean (light, left menu), midnight (dark blue, filters in the header), sunset (brown and orange, tabs on top), "
                          "violet (purple, left menu), neon (black with cyan, tabs at the bottom), paper (cream, serif headline), bordeaux (burgundy rail on the right)")
-    ap.add_argument("--layout", choices=["classic", "pulse", "flow", "lab", "board", "story", "mix", "atlas", "macro", "catalog", "climate", "pyramid", "bump", "people", "cycle", "quake", "desk", "market", "grid", "nutri", "orbits", "transit", "world", "holiday", "bricks", "sats", "roads", "fx", "congress", "storms", "league", "planets", "wikitop", "nations", "prices", "estate", "plants", "refugees", "recalls", "harvest"], default="classic",
+    ap.add_argument("--layout", choices=["classic", "pulse", "flow", "lab", "board", "story", "mix", "atlas", "macro", "catalog", "climate", "pyramid", "bump", "people", "cycle", "quake", "desk", "market", "grid", "nutri", "orbits", "transit", "world", "holiday", "bricks", "sats", "roads", "fx", "congress", "storms", "league", "planets", "wikitop", "nations", "prices", "estate", "plants", "refugees", "recalls", "harvest", "meteorites", "cities"], default="classic",
                     help="which pages and charts: classic (bars, donut, scatter, matrices), pulse (time series: combo, heat map, stacked area, gauge), "
                          "flow (categories: funnel, ribbon, waterfall, 100%% stacked), lab (numeric columns: gauge, small multiples, scatter by group), "
                          "board (a ranked table with data bars, actual against target), story (insight cards beside the charts), mix (stacked columns and bars, air-quality bands), "
@@ -3720,7 +3885,7 @@ def main():
                          "nutri (a food composition table: macros, rankings, minerals), orbits (near-Earth objects: orbit space, sizes, discoveries), transit (a rail system: recovery, stations, lines), "
                          "world (country demography with a play-axis bubble chart), holiday (tourism seasons and the COVID dip), bricks (a set catalogue: themes, sizes, giants), "
                          "sats (a satellite catalogue: orbits, constellations, countries), roads (road collisions: time, conditions, speed, places), fx (exchange rates: strength, volatility, lifespans), "
-                         "wikitop (the most viewed articles of an encyclopedia: traffic, stars, evergreens, calendar), nations (countries over time: wealth, a play-axis bubble chart, internet, electricity, carbon), prices (inflation by country and category: a country-by-year heat map, the basket, the 2022 shock), estate (house prices by area and month: nations, regions, home types, buyers, local authorities, booms and busts), plants (power plants: a world map of cells, fuels, countries, age, giants), refugees (forced displacement: origins, hosts, flows between regions, people inside their own country and returns), recalls (food recalls: reasons, foods, a state tile map, how fast firms act), harvest (crops and livestock: staples and yields, producers, regions, growth since 1961), planets (a catalogue of planets with the picture style vintage: found each year by method, kinds of world, neighbours), congress (a legislature: seats, ideology, ages, careers), storms (tropical cyclones: seasons, tracks, intensity, records), league (a football league: table, points, style, referees), "
+                         "wikitop (the most viewed articles of an encyclopedia: traffic, stars, evergreens, calendar), nations (countries over time: wealth, a play-axis bubble chart, internet, electricity, carbon), prices (inflation by country and category: a country-by-year heat map, the basket, the 2022 shock), estate (house prices by area and month: nations, regions, home types, buyers, local authorities, booms and busts), plants (power plants: a world map of cells, fuels, countries, age, giants), refugees (forced displacement: origins, hosts, flows between regions, people inside their own country and returns), recalls (food recalls: reasons, foods, a state tile map, how fast firms act), harvest (crops and livestock: staples and yields, producers, regions, growth since 1961), meteorites (a world map of cells, timeline, types, places, giants), cities (temperature anomalies of big cities: warming stripes by continent, city ranking, decades heat table, seasons, records), planets (a catalogue of planets with the picture style vintage: found each year by method, kinds of world, neighbours), congress (a legislature: seats, ideology, ages, careers), storms (tropical cyclones: seasons, tracks, intensity, records), league (a football league: table, points, style, referees), "
                          "atlas (a tile-grid map and a dot map with a ranking), macro (latest values and changes, rates, cycles), catalog (a vehicle catalogue: brands, engines, electric)")
     ap.add_argument("--insight", action="append", help='for the story layout: an insight card as "BIG NUMBER|sentence", repeatable (six are used)')
     ap.add_argument("--measure", action="append", help='custom DAX measure "Name=DAX|format" ({T} = table name); custom measures are used first in cards and charts')
@@ -3731,6 +3896,8 @@ def main():
     ap.add_argument("--open", action="store_true", help="open the project in Power BI Desktop when done (Windows)")
     args = ap.parse_args()
     apply_style(args.style)
+    if args.stripes:
+        STYLE["stripes"] = [x.strip() for x in Path(args.stripes).read_text().split(",") if x.strip()]
     global ASSET_DIR
     ASSET_DIR = Path(args.assets).resolve() if args.assets else None
     if STYLE.get("art") and not ASSET_DIR:

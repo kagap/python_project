@@ -1,0 +1,122 @@
+def v_stripes(page, table, rows_col, cols_col, measure, fmts, title, x, y, w, h, z, size=4, padding=8):
+    """Warming stripes: a matrix of rows by years whose cells are painted by a diverging colour scale of `measure` (three colours of the style) and carry no readable text."""
+    lo, mid, hi = STYLE["heat"]
+
+    def colour(c):
+        return {"color": {"Literal": {"Value": "'" + c + "'"}}}
+    rule = {"solid": {"color": {"expr": {"FillRule": {"Input": fld_meas(table, measure), "FillRule": {"linearGradient3": {
+        "min": colour(lo), "mid": colour(mid), "max": colour(hi), "nullColoringStrategy": {"strategy": {"Literal": {"Value": "'asZero'"}}}}}}}}}}
+    objects = grid_objects(size)
+    objects["columnHeaders"] = [{"properties": {"fontColor": solid(CARD), "backColor": solid(CARD), "fontSize": num(2)}}]
+    objects["values"].append({"properties": {"backColor": rule, "fontColor": rule, "fontSize": num(size)}, "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": f"{table}.{measure}"}})
+    objects["subTotals"] = [{"properties": {"rowSubtotals": flag(False), "columnSubtotals": flag(False)}}]
+    objects["grid"] = [{"properties": {"gridVertical": flag(False), "gridHorizontal": flag(False), "rowPadding": num(padding), "outlineColor": solid(CARD)}}]
+    state = {"Rows": {"projections": [proj(fld_col(table, rows_col), table, rows_col, active=True)]},
+             "Columns": {"projections": [proj(fld_col(table, cols_col), table, cols_col, active=True)]},
+             "Values": {"projections": [proj(fld_meas(table, measure), table, measure, fmts[measure])]}}
+    v = {"visualType": "pivotTable", "query": {"queryState": state}, "objects": objects, "visualContainerObjects": card_objects(title), "drillFilterOtherVisuals": True}
+    return container(page, f"stripes-{rows_col}-{cols_col}", x, y, w, h, z, v)
+
+
+TYPE_COLOURS = {"Ordinary chondrite": "#FF8A3D", "Achondrite (asteroids)": "#4DA3FF", "Carbonaceous chondrite": "#9B8CFF", "Iron": "#E8EEF9", "Enstatite chondrite": "#4FD1C5",
+                "From the Moon or Mars": "#FF5C7A", "Stony-iron": "#FFD166", "Other chondrite": "#A3E635", "Other or ungrouped": "#94A3B8"}
+LOCATED_AREAS = ["Antarctica", "Arabian Peninsula (Oman, Saudi Arabia, Yemen)", "Sahara and North Africa", "Australia", "Europe", "Africa south of the Sahara", "Asia", "North America", "South America", "Elsewhere"]
+TOP_AREAS = ["Antarctica", "Arabian Peninsula (Oman, Saudi Arabia, Yemen)", "Sahara and North Africa", "North America", "Australia"]
+
+
+def layout_meteorites(c):
+    """Meteorites (one row a meteorite; NASA Meteorite Landings, 860-2013): dims = type group, fall, area, mass class, decade, class; needs a date (so Year and Month; rows without a year have no date) and columns Mass_g, Lat,
+    Lon and Cell; measures: 1 meteorites, 2 total mass (tonnes), 3 heaviest (kg), 4 median mass (g), 5 seen to fall, 6 found on the ground, 7 share seen to fall, 8 iron share, 9 cell longitude, 10 cell latitude,
+    11 mass in kg (log10), 12 oldest record (year), 13 heaviest (tonnes), 14 Antarctic share. Pages: Map, Timeline, Types, Places, Giants."""
+    t, f, g, tip, gap = c.table, c.fmts, c.g, c.tip, c.gap
+    tgroup, fall, area, mclass, decade, cls = (c.d(i) for i in range(6))
+    n, tmass, heavy, median, fell, found, fshare, iron, lon, lat, logm, oldest, heavy_t, antarctic = (c.m(i) for i in range(14))
+    mw = round(CW * 0.61)
+    sw = CW - mw - gap
+    year_axis = {"categoryAxis": {"axisType": tx("Scalar"), "start": num(1800), "end": num(2013)}}
+    pid, vis, nz = c.new_page("overview", c.title)
+    kpi_row(c, pid, vis, nz, [n, tmass, heavy_t, fshare, antarctic], h=90, spark=0, plain=[n], prec=[tmass, heavy_t, fshare, antarctic])
+    vis.append(v_gen(pid, "map", "scatterChart", t, {"Category": [("c", "Cell")], "X": [("m", lon)], "Y": [("m", lat)], "Size": [("m", n)], "Series": [("c", tgroup)]}, f,
+                    "Where they were found: a dot for every 2-degree cell and type (size: number of meteorites; colour: type)", *g(0, 166, CW, 542), nz(), tip=tip, legend=True,
+                    no_labels=True, ranges=((-180, 180), (-90, 90)), colors=(tgroup, TYPE_COLOURS), vfilter=(area, LOCATED_AREAS)))
+
+    pid, vis, nz = c.new_page("timeline", "Found over time")
+    vis.append(v_gen(pid, "years", "columnChart", t, {"Category": [("c", "Year")], "Series": [("c", fall)], "Y": [("m", n)]}, f, f"{n} by year ({lab(fall)})", *g(0, 64, mw, 330), nz(), tip=tip, legend=True,
+                     sort=("c", "Year", "Ascending"), extra=year_axis))
+    vis.append(v_gen(pid, "decades", "clusteredColumnChart", t, {"Category": [("c", decade)], "Y": [("m", n)]}, f, f"{n} by {lab(decade)}", *g(mw + gap, 64, sw, 330), nz(), tip=tip, sort=("c", decade, "Ascending"), units=1))
+    vis.append(v_gen(pid, "areas", "lineChart", t, {"Category": [("c", "Year")], "Series": [("c", area)], "Y": [("m", n)]}, f, f"{n} by year and {lab(area)}", *g(0, 406, mw, 302), nz(), tip=tip, legend=True,
+                     sort=("c", "Year", "Ascending"), vfilter=(area, TOP_AREAS), extra={"categoryAxis": {"axisType": tx("Scalar"), "start": num(1960), "end": num(2013)}}))
+    vis.append(v_gen(pid, "fell", "lineChart", t, {"Category": [("c", "Year")], "Y": [("m", fell)]}, f, f"{fell} by year", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("c", "Year", "Ascending"), extra=year_axis))
+
+    pid, vis, nz = c.new_page("types", "What they are made of")
+    vis.append(v_treemap(pid, t, fld_col(t, tgroup), tgroup, n, f[n], f"{n} by {lab(tgroup)}", *g(0, 64, mw, 330), nz(), tip=tip, units=1))
+    vis.append(v_gen(pid, "share", "clusteredBarChart", t, {"Category": [("c", tgroup)], "Y": [("m", fshare)]}, f, f"{fshare} by {lab(tgroup)}", *g(mw + gap, 64, sw, 330), nz(), tip=tip, sort=("m", fshare, "Descending")))
+    vis.append(v_rank(pid, t, [cls], [n, tmass, heavy], n, f, "The classes: the most common first", *g(0, 406, mw, 302), nz(), n, size=10, first_width=140))
+    vis.append(v_gen(pid, "mass", "clusteredColumnChart", t, {"Category": [("c", mclass)], "Y": [("m", n)]}, f, f"{n} by {lab(mclass)}", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("c", mclass, "Ascending"), units=1))
+
+    pid, vis, nz = c.new_page("places", "Where they are picked up")
+    vis.append(v_gen(pid, "area", "clusteredBarChart", t, {"Category": [("c", area)], "Y": [("m", n)]}, f, f"{n} by {lab(area)}", *g(0, 64, mw, 330), nz(), tip=tip, sort=("m", n, "Descending"), units=1))
+    vis.append(v_gen(pid, "mass", "clusteredBarChart", t, {"Category": [("c", area)], "Y": [("m", tmass)]}, f, f"{tmass} by {lab(area)}", *g(mw + gap, 64, sw, 330), nz(), tip=tip, sort=("m", tmass, "Descending")))
+    heat = v_heat(pid, t, area, decade, n, f, f"{n}: {lab(area)} by {lab(decade)}", *g(0, 406, mw, 302), nz(), size=9, totals=False)
+    heat["filterConfig"] = filter_config(t, decade, ["1950s", "1960s", "1970s", "1980s", "1990s", "2000s", "2010s"], pid, "heat")
+    vis.append(heat)
+    vis.append(v_rank(pid, t, [area], [n, tmass, heavy, fshare], n, f, "Areas compared", *g(mw + gap, 406, sw, 302), nz(), n, size=9, first_width=150))
+
+    pid, vis, nz = c.new_page("giants", "The heaviest")
+    vis.append(v_rank(pid, t, ["Name", fall, tgroup], [heavy, median], heavy, f, "The heaviest meteorites (kg)", *g(0, 64, mw, 330), nz(), heavy, size=10, first_width=120))
+    vis.append(v_gen(pid, "scatter", "scatterChart", t, {"Category": [("c", "Name")], "X": [("c", "Year")], "Y": [("m", logm)], "Series": [("c", tgroup)]}, f,
+                    f"The 100 kg and over: year against {lab(logm)}", *g(mw + gap, 64, sw, 330), nz(), tip=tip, legend=True, vfilter=(mclass, ["5 100 kg and over"]), colors=(tgroup, TYPE_COLOURS)))
+    vis.append(v_gen(pid, "tmass", "clusteredBarChart", t, {"Category": [("c", tgroup)], "Y": [("m", tmass)]}, f, f"{tmass} by {lab(tgroup)}", *g(0, 406, mw, 302), nz(), tip=tip, sort=("m", tmass, "Descending"),
+                     colors=(tgroup, TYPE_COLOURS)))
+    vis.append(v_gen(pid, "median", "clusteredColumnChart", t, {"Category": [("c", tgroup)], "Y": [("m", median)]}, f, f"{median} by {lab(tgroup)}", *g(mw + gap, 406, sw, 302), nz(), tip=tip,
+                     sort=("m", median, "Descending"), colors=(tgroup, TYPE_COLOURS)))
+
+
+def layout_cities(c):
+    """Warming of big cities (one row a city and a month; NOAA GHCN-M v4, 1850-2026): dims = continent, country, city, climate zone, season, period; needs a date (so Year and Month) and columns Temp, Anomaly,
+    Latitude and Decade; measures: 1 average temperature, 2 anomaly, 3 cities, 4 anomaly 2001-2025, 5 anomaly 1951-1980, 6 warming since 1951-1980, 7 anomaly in 2025, 8 anomaly capped for the colours,
+    9 share of warm months, 10 years of record, 11 latitude (average), 12 anomaly 1901-1930, 13 warming since 1901-1930, 14 warmest year, 15 coldest year. Pages: Stripes, Cities, Decades, Seasons, Records."""
+    t, f, g, tip, gap = c.table, c.fmts, c.g, c.tip, c.gap
+    continent, country, city, zone, season, period = (c.d(i) for i in range(6))
+    temp, anom, ncity, a2001, a1951, warm51, a25, anom_col, warm_share, nyears, lat, a1901, warm01, hottest, coldest = (c.m(i) for i in range(15))
+    mw = round(CW * 0.61)
+    sw = CW - mw - gap
+    year_axis = {"categoryAxis": {"axisType": tx("Scalar"), "start": num(1850), "end": num(2026)}}
+    pid, vis, nz = c.new_page("overview", c.title)
+    kpi_row(c, pid, vis, nz, [ncity, a25, warm51, hottest, warm_share], h=90, spark=0, plain=[ncity], prec=[a25, warm51, hottest, warm_share])
+    stripes = v_stripes(pid, t, continent, "Year", anom_col, f, f"The warming stripes of every continent, 1926 to 2025 (blue: colder than 1961-1990, red: warmer)", *g(0, 164, CW, 150), nz())
+    extra_filter(stripes, t, "Year", list(range(1926, 2026)), pid, "stripes")
+    vis.append(stripes)
+    vis.append(v_gen(pid, "line", "lineChart", t, {"Category": [("c", "Year")], "Y": [("m", anom)]}, f, f"{anom} by year, average of all cities", *g(0, 326, mw, 186), nz(), tip=tip, sort=("c", "Year", "Ascending"), extra=year_axis))
+    vis.append(v_gen(pid, "decade", "clusteredColumnChart", t, {"Category": [("c", "Decade")], "Y": [("m", anom)]}, f, f"{anom} by decade", *g(mw + gap, 326, sw, 186), nz(), tip=tip, sort=("c", "Decade", "Ascending")))
+    vis.append(v_gen(pid, "cont", "clusteredBarChart", t, {"Category": [("c", continent)], "Y": [("m", warm51)]}, f, f"{warm51} by {lab(continent)}", *g(0, 524, mw, 184), nz(), tip=tip, sort=("m", warm51, "Descending")))
+    vis.append(v_gen(pid, "zone", "clusteredColumnChart", t, {"Category": [("c", zone)], "Y": [("m", warm51)]}, f, f"{warm51} by {lab(zone)}", *g(mw + gap, 524, sw, 184), nz(), tip=tip, sort=("c", zone, "Ascending")))
+
+    pid, vis, nz = c.new_page("cities", "City by city")
+    vis.append(v_rank(pid, t, [city, country], [a1951, a2001, warm51, nyears], warm51, f, "Cities: how much warmer 2001-2025 is than 1951-1980", *g(0, 64, mw, 644), nz(), warm51, size=9, first_width=130))
+    vis.append(v_gen(pid, "scatter", "scatterChart", t, {"Category": [("c", city)], "X": [("m", lat)], "Y": [("m", warm51)], "Series": [("c", continent)]}, f, f"{warm51} against {lab(lat)}", *g(mw + gap, 64, sw, 330), nz(),
+                     tip=tip, legend=True))
+    vis.append(v_gen(pid, "years", "clusteredBarChart", t, {"Category": [("c", city)], "Y": [("m", nyears)]}, f, f"{nyears} by {lab(city)} (how long each record is)", *g(mw + gap, 406, sw, 302), nz(), tip=tip,
+                     sort=("m", nyears, "Descending")))
+
+    pid, vis, nz = c.new_page("decades", "Every city, every decade")
+    vis.append(v_heat(pid, t, city, "Decade", anom, f, f"{anom}: city by decade (blue: colder than 1961-1990, red: warmer)", *g(0, 64, mw, 644), nz(), color_measure=anom_col, size=8, totals=False))
+    vis.append(v_gen(pid, "share", "clusteredColumnChart", t, {"Category": [("c", "Decade")], "Y": [("m", warm_share)]}, f, f"{warm_share} by decade", *g(mw + gap, 64, sw, 330), nz(), tip=tip, sort=("c", "Decade", "Ascending")))
+    vis.append(v_gen(pid, "since01", "clusteredBarChart", t, {"Category": [("c", continent)], "Y": [("m", warm01)]}, f, f"{warm01} by {lab(continent)}", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("m", warm01, "Descending")))
+
+    pid, vis, nz = c.new_page("seasons", "Winters and summers")
+    vis.append(v_gen(pid, "lines", "lineChart", t, {"Category": [("c", "Year")], "Series": [("c", season)], "Y": [("m", anom)]}, f, f"{anom} by year and {lab(season)}", *g(0, 64, mw, 330), nz(), tip=tip, legend=True,
+                     sort=("c", "Year", "Ascending"), extra={"categoryAxis": {"axisType": tx("Scalar"), "start": num(1900), "end": num(2026)}}))
+    vis.append(v_gen(pid, "period", "clusteredColumnChart", t, {"Category": [("c", season)], "Series": [("c", period)], "Y": [("m", anom)]}, f, f"{anom} by {lab(season)} and {lab(period)}", *g(mw + gap, 64, sw, 330), nz(),
+                     tip=tip, legend=True, sort=("c", season, "Ascending")))
+    vis.append(v_heat(pid, t, season, "Decade", anom, f, f"{anom}: {lab(season)} by decade", *g(0, 406, mw, 302), nz(), color_measure=anom_col, size=9, totals=False))
+    vis.append(v_gen(pid, "warm", "clusteredBarChart", t, {"Category": [("c", season)], "Y": [("m", warm51)]}, f, f"{warm51} by {lab(season)}", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("m", warm51, "Descending")))
+
+    pid, vis, nz = c.new_page("records", "The warmest and coldest years")
+    vis.append(v_rank(pid, t, ["Year"], [anom, ncity], anom, f, "The warmest years (the average of the cities that have the year)", *g(0, 64, mw, 330), nz(), anom, size=10, first_width=80, vfilter=("Year", list(range(1900, 2027)))))
+    vis.append(v_rank(pid, t, ["Year"], [anom, ncity], anom, f, "The coldest years", *g(mw + gap, 64, sw, 330), nz(), anom, size=10, first_width=70, direction="Ascending", vfilter=("Year", list(range(1900, 2027)))))
+    vis.append(v_gen(pid, "share", "lineChart", t, {"Category": [("c", "Year")], "Y": [("m", warm_share)]}, f, f"{warm_share} by year", *g(0, 406, mw, 302), nz(), tip=tip, sort=("c", "Year", "Ascending"),
+                     extra={"categoryAxis": {"axisType": tx("Scalar"), "start": num(1900), "end": num(2026)}}))
+    vis.append(v_gen(pid, "temp", "clusteredColumnChart", t, {"Category": [("c", city)], "Y": [("m", temp)]}, f, f"{temp} by {lab(city)}, all years", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("m", temp, "Descending")))
+
+
