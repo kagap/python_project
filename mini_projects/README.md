@@ -2,7 +2,7 @@
 
 Small, single-story Python scripts, each pulling live data from a free public
 API/dataset and turning it into one chart — the Python-page counterpart to the
-Power BI and Tableau projects on the portfolio.
+Power BI projects on the portfolio.
 
 Setup (once):
 
