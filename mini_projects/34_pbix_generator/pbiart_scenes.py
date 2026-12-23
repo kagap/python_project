@@ -1,6 +1,7 @@
 """Draw the page backgrounds of the scene styles (one picture a page, with the tab of the open page lit). pbigen.py calls draw() itself; the only extra package is Pillow.
 
 A scene style keeps its colours and the place of its tabs in STYLES (pbigen.py): tabs = dict(x, y, w, h, dx, dy) on the 1280 x 720 grid. The labels of the tabs are real text boxes laid over the picture."""
+import importlib
 import math
 import random
 from pathlib import Path
@@ -408,14 +409,303 @@ def boulevard(im, d, st, keys, active, title, data):
     box(d, 0, 118, W, H, st["BG"])
 
 
+def lineage(im, d, st, keys, active, title, data):
+    """A family tree: a branch with leaves runs over old paper and the pages hang on it as wooden name plates."""
+    gradient(im, 0, 0, W, 118, "#EBDCBC", "#F6ECD8")
+    rnd = random.Random(4)
+    curve = [(x, 50 + 9 * math.sin(x / 150) - 6 * math.sin(x / 61)) for x in range(0, W + 1, 10)]
+    for a, b in zip(curve, curve[1:]):
+        d.line([(a[0] * S, a[1] * S), (b[0] * S, b[1] * S)], fill="#6B4A2C", width=round((8 - 4 * a[0] / W) * S))
+    for x, y in curve[86::2]:
+        for side in (-1, 1):
+            ln, an = rnd.uniform(12, 24), rnd.uniform(0.5, 1.1)
+            ex, ey = x + ln * math.cos(an), y + side * ln * math.sin(an)
+            d.line([(x * S, y * S), (ex * S, ey * S)], fill="#6B4A2C", width=round(1.2 * S))
+            nx, ny = -math.sin(an) * side * 4.5, math.cos(an) * 4.5
+            mx, my = (x + ex) / 2 + 5, (y + ey) / 2
+            poly(d, ((x + 5, y + side * 3), (mx + nx, my + ny), (ex + 6, ey), (mx - nx, my - ny)), rnd.choice(["#6F8F45", "#8CA658", "#587A3A", "#C48A3A", "#A9582F"]))
+    write(d, 22, 24, title, fit(d, title, "georgiab.ttf,arialbd.ttf", 26, 900), "#4A3422")
+    for (x, y, w, h), k in zip(tabs(st, len(keys)), keys):
+        for px in (x + 22, x + w - 22):
+            d.line([(px * S, 52 * S), (px * S, y * S)], fill="#8A7048", width=round(1.2 * S))
+        on = k == active
+        box(d, x + 2, y + 3, w, h, "#CDB98F", 6)
+        box(d, x, y, w, h, "#7A4E2B" if on else "#E2C592", 6, "#5A3A20" if on else "#B4915A", 1.2)
+        for j in (9, h - 9):
+            d.line([((x + 10) * S, (y + j) * S), ((x + w - 10) * S, (y + j) * S)], fill="#8C5D37" if on else "#D6B57D", width=S)
+    box(d, 0, 118, W, H, st["BG"])
+
+
+def scrapyard(im, d, st, keys, active, title, data):
+    """A scrapyard at dusk: piles of crushed cars, a crane with a magnet and the pages as yellow British number plates."""
+    gradient(im, 0, 0, W, 118, "#4B545C", "#B98A63")
+    rnd = random.Random(21)
+    cols = ["#8E3B2F", "#2F5D7C", "#C99A2E", "#5B6B5A", "#8C9298", "#5A3E57", "#A65A2A", "#3E4A52"]
+    x = 700
+    while x < W + 20:
+        for lv in range(rnd.randint(2, 5)):
+            w, y, col = rnd.uniform(62, 76), 104 - lv * 14, rnd.choice(cols)
+            ox = x + rnd.uniform(-5, 5)
+            poly(d, ((ox, y), (ox + 2, y - 7), (ox + 14, y - 9), (ox + 20, y - 13), (ox + w - 22, y - 13), (ox + w - 12, y - 8), (ox + w, y - 6), (ox + w - 1, y)), col)
+            poly(d, ((ox + 21, y - 9), (ox + 24, y - 12), (ox + w - 26, y - 12), (ox + w - 20, y - 9)), "#C5CDD1")
+        x += 80
+    d.line([(1010 * S, 0), (1010 * S, 22 * S)], fill="#23272B", width=2 * S)
+    box(d, 990, 20, 40, 8, "#23272B", 3)
+    box(d, 0, 100, W, 18, "#3A332D")
+    write(d, 22, 34, title, fit(d, title, "bahnschrift.ttf,arialbd.ttf", 27, 660), "#FFFFFF")
+    for (x, y, w, h), k in zip(tabs(st, len(keys)), keys):
+        on = k == active
+        box(d, x + 1, y + 3, w, h, "#1B1814", 5)
+        box(d, x, y, w, h, "#FFD400" if on else "#D9D3C0", 5, "#15171A", 1.6 if on else 1)
+        box(d, x + 3, y + 3, 9, h - 6, "#1D4FA0" if on else "#7C8894", 2)
+    box(d, 0, 118, W, H, st["BG"])
+
+
+def barbell(im, d, st, keys, active, title, data):
+    """A gym at night: a loaded bar across the page, every coloured plate a page; the open one is chalk yellow."""
+    gradient(im, 0, 0, W, 118, "#101114", "#24272E")
+    for x in range(0, W, 64):
+        d.line([(x * S, 0), ((x - 30) * S, 118 * S)], fill="#1D2026", width=S)
+    rnd = random.Random(2)
+    for _ in range(140):                                         # chalk dust
+        oval(d, rnd.gauss(1130, 90), rnd.gauss(34, 16), rnd.uniform(0.4, 1.6), "#4A4D55")
+    write(d, 24, 30, title, fit(d, title, "bahnschrift.ttf,arialbd.ttf", 28, 1100), "#FFFFFF")
+    ts = tabs(st, len(keys))
+    mid = ts[0][1] + ts[0][3] / 2
+    box(d, 0, mid - 5, W, 10, "#8D929B", 0)
+    box(d, 0, mid - 4, W, 3, "#D5D8DD", 0)
+    plates = ["#C62A2D", "#2467B0", "#F0C02C", "#2C8B57", "#ECECE8", "#3C4048", "#8D2F63"]
+    for i, ((x, y, w, h), k) in enumerate(zip(ts, keys)):
+        on = k == active
+        col = "#FFC629" if on else plates[i % 7]
+        box(d, x, y - (4 if on else 0), w, h + (8 if on else 0), col, 9, "#FFFFFF" if on else "#0E0F12", 2 if on else 1.4)
+        box(d, x - 6, mid - 9, 6, 18, "#B9BDC5", 2)
+    box(d, ts[-1][0] + ts[-1][2] + 2, mid - 13, 14, 26, "#B9BDC5", 3)
+    box(d, 0, 118, W, H, st["BG"])
+
+
+def beacon(im, d, st, keys, active, title, data):
+    """A coast at night: a striped lighthouse on a rock; its beam runs over the sea to the tab of the open page."""
+    gradient(im, 0, 0, W, 118, "#0A1730", "#24508A")
+    rnd = random.Random(5)
+    for _ in range(110):
+        oval(d, rnd.uniform(0, W), rnd.uniform(0, 60), rnd.uniform(0.4, 1.1), "#C9D6EA")
+    ts = tabs(st, len(keys))
+    ax, ay, aw, ah = ts[keys.index(active)]
+    poly(d, ((66, 26), (ax, ay + 2), (ax, ay + ah - 2)), "#2C4A7A")
+    poly(d, ((66, 26), (ax, ay + 10), (ax, ay + ah - 10)), "#4F6080")
+    for j, (y, c) in enumerate(((98, "#123A66"), (105, "#0F3158"), (112, "#0F2140"))):                        # the sea
+        poly(d, [(0, 120)] + [(x, y + 2.4 * math.sin(x / 17 + j)) for x in range(0, W + 1, 8)] + [(W, 120)], c)
+    poly(d, ((18, 120), (30, 104), (48, 97), (86, 97), (108, 106), (124, 120)), "#0A1222")
+    for i in range(5):
+        a, b = 52 + i * 0.0, 98 - i * 12
+        poly(d, ((53 + 1.5 * (4 - i) * -1, b), (79 + 1.5 * (4 - i), b), (79 + 1.5 * (3 - i), b - 12), (53 - 1.5 * (3 - i), b - 12)), "#E4572E" if i % 2 == 0 else "#F3EFE6")
+    box(d, 52, 34, 28, 4, "#0A1222")
+    box(d, 57, 20, 18, 14, "#F4C95D", 2)
+    poly(d, ((54, 20), (78, 20), (66, 10)), "#E4572E")
+    write(d, 150, 34, title, fit(d, title, "georgiab.ttf,arialbd.ttf", 27, 1080), "#FFFFFF")
+    for (x, y, w, h), k in zip(ts, keys):
+        box(d, x, y, w, h, "#F4C95D" if k == active else "#1D3C6B", 18, "#F9E2A2" if k == active else "#3E659C", 1.2)
+    box(d, 0, 118, W, H, st["BG"])
+
+
+def highrise(im, d, st, keys, active, title, data):
+    """A city at dusk: every page is a tower, the open one has all its lights on."""
+    gradient(im, 0, 0, W, 118, "#2B2550", "#F0915E")
+    oval(d, 1130, 64, 26, "#FFD9A0")
+    rnd = random.Random(12)
+    x = 0
+    while x < W:
+        w = rnd.uniform(18, 44)
+        box(d, x, rnd.uniform(56, 96), w, 70, "#6B4C74")
+        x += w + 1
+    for (x, y, w, h), k in zip(tabs(st, len(keys)), keys):
+        on = k == active
+        top = y - (6 if on else 0)
+        col = "#FFE3A3" if on else "#2A2647"
+        box(d, x + w / 2 - 1.5, top - 9, 3, 10, col)
+        box(d, x + 18, top - 1, w - 36, 9, col)
+        box(d, x, top + 6, w, 120 - top, col, 1)
+        for a in range(9):
+            lit = on or rnd.random() < 0.55
+            box(d, x + 10 + a * (w - 20) / 9 + 2, top + 11, 9, 6, "#D98A2B" if on else "#F6CF7A" if lit else "#403A66", 1)
+    write(d, 22, 27, title, fit(d, title, "bahnschrift.ttf,arialbd.ttf", 27, 1040), "#FFFFFF")
+    box(d, 0, 118, W, H, st["BG"])
+
+
+def tidal(im, d, st, keys, active, title, data):
+    """The great wave with a small volcano behind it; the pages float on the crest."""
+    gradient(im, 0, 0, W, 118, "#F3E3C3", "#DDE6DF")
+    poly(d, ((960, 76), (1036, 22), (1050, 26), (1062, 21), (1150, 76)), "#7B8FA6")
+    poly(d, ((1012, 39), (1036, 22), (1050, 26), (1062, 21), (1086, 37), (1066, 34), (1050, 40), (1034, 34)), "#C2412F")
+    for cx, cy, r in ((1050, 14, 8), (1062, 8, 10), (1080, 6, 9), (1098, 9, 7)):
+        oval(d, cx, cy, r, "#A99F95")
+    for j, (y, a, c) in enumerate(((60, 7, "#7FB2CF"), (72, 6, "#2F7DB3"), (92, 5, "#12355B"))):
+        f = lambda x: y + a * math.sin(x / 58 + j * 1.7) + 3 * math.sin(x / 23 + j)
+        poly(d, [(0, 120)] + [(x, f(x)) for x in range(0, W + 1, 6)] + [(W, 120)], c)
+        for x in range(0, W, 9):                                  # foam
+            oval(d, x, f(x), 2.2 + 1.3 * math.sin(x * 1.3 + j), "#FFFFFF")
+    write(d, 22, 30, title, fit(d, title, "georgiab.ttf,arialbd.ttf", 27, 900), "#12355B")
+    for (x, y, w, h), k in zip(tabs(st, len(keys)), keys):
+        on = k == active
+        box(d, x, y, w, h, "#D1495B" if on else "#F7FBFB", 18, "#FFFFFF" if on else "#12355B", 1.6)
+    box(d, 0, 118, W, H, st["BG"])
+
+
+def bolide(im, d, st, keys, active, title, data):
+    """A night sky: every page is a fireball with a tail, the open one burns."""
+    gradient(im, 0, 0, W, 118, "#050814", "#1B2450")
+    rnd = random.Random(31)
+    for _ in range(260):
+        oval(d, rnd.uniform(0, W), rnd.uniform(0, 116), rnd.uniform(0.3, 1.2), rnd.choice(["#FFFFFF", "#BFCBEE", "#FFE6C0"]))
+    for x, y, n in ((1010, 8, 150), (1180, 26, 90)):                                                    # two shooting stars
+        poly(d, ((x, y + 26), (x + n, y - 1), (x + n, y + 1)), "#5B6694")
+        oval(d, x, y + 26, 2.2, "#FFF3D6")
+    poly(d, [(0, 120)] + [(x, 113 - 5 * math.sin(x / 90) - 3 * math.sin(x / 37)) for x in range(0, W + 1, 10)] + [(W, 120)], "#04060F")
+    for (x, y, w, h), k in zip(tabs(st, len(keys)), keys):
+        on = k == active
+        for g, c in enumerate(("#5A2E14", "#A04D16", "#E67A22") if on else ("#1B2550", "#24306A")):
+            poly(d, ((x + 18, y + 2 + g * 4), (x - 30 + g * 9, y + h / 2 - 9), (x + 18, y + h - 2 - g * 4)), c)
+        box(d, x, y, w, h, "#FF9A3C" if on else "#24306A", h / 2, "#FFE0A8" if on else "#4A5AA0", 1.6 if on else 1)
+    write(d, 24, 30, title, fit(d, title, "bahnschrift.ttf,arialbd.ttf", 28, 940), "#FFFFFF")
+    box(d, 0, 118, W, H, st["BG"])
+
+
+def clapper(im, d, st, keys, active, title, data):
+    """A film clapper: the striped arm over a black slate and the pages in the boxes of the slate."""
+    box(d, 0, 0, W, 118, "#17181B")
+    box(d, 0, 0, W, 17, "#F2F2EE")
+    for x in range(-20, W, 74):
+        poly(d, ((x, 0), (x + 37, 0), (x + 20, 17), (x - 17, 17)), "#17181B")
+    box(d, 0, 17, W, 2, "#5B5C60")
+    write(d, 24, 43, title, fit(d, title, "bahnschrift.ttf,arialbd.ttf", 27, 940), "#F2F2EE")
+    for i, (a, b) in enumerate((("SCENE", str(keys.index(active) + 1)), ("TAKE", "1"))):
+        write(d, 1080 + i * 90, 36, a, font("bahnschrift.ttf", 9), "#A7A8AC")
+        write(d, 1080 + i * 90, 53, b, font("bahnschrift.ttf,arialbd.ttf", 20), "#F2F2EE")
+    d.line([(1066 * S, 26 * S), (1066 * S, 64 * S)], fill="#5B5C60", width=S)
+    for (x, y, w, h), k in zip(tabs(st, len(keys)), keys):
+        on = k == active
+        box(d, x, y, w, h, "#F2F2EE" if on else "#24262A", 3, "#F2F2EE" if on else "#77797E", 1.2)
+        if on:
+            box(d, x, y + h - 4, w, 4, "#C8102E")
+    box(d, 0, 118, W, H, st["BG"])
+
+
+def crossing(im, d, st, keys, active, title, data):
+    """A crossing seen from above: the pages are its white stripes, people walk between them."""
+    box(d, 0, 0, W, 118, "#3A3D43")
+    rnd = random.Random(9)
+    for _ in range(900):
+        oval(d, rnd.uniform(0, W), rnd.uniform(0, 118), rnd.uniform(0.3, 0.8), rnd.choice(["#45484F", "#33363B", "#50535A"]))
+    d.line([(0, 4 * S), (W * S, 4 * S)], fill="#F6AE2D", width=round(1.6 * S))
+    for (x, y, w, h), k in zip(tabs(st, len(keys)), keys):
+        on = k == active
+        box(d, x, y, w, h, "#0C7C59" if on else "#F0F0EC", 2)
+        if not on:
+            for _ in range(16):
+                oval(d, x + rnd.uniform(3, w - 3), y + rnd.uniform(3, h - 3), rnd.uniform(0.4, 1), "#D5D6D2")
+    for _ in range(34):                                            # people from above: shoulders and a head
+        x, y = rnd.uniform(700, W - 20), rnd.uniform(14, 50)
+        c = rnd.choice(["#F26419", "#2F6690", "#F6AE2D", "#C44536", "#94C595", "#E8E6DF", "#86629C"])
+        d.ellipse(((x - 6) * S, (y - 3) * S, (x + 6) * S, (y + 3) * S), fill=c)
+        oval(d, x, y, 2.5, rnd.choice(["#3B2A20", "#6B4A32", "#1E1A18", "#C9A46B"]))
+    write(d, 22, 33, title, fit(d, title, "bahnschrift.ttf,arialbd.ttf", 27, 660), "#FFFFFF")
+    box(d, 0, 118, W, H, st["BG"])
+
+
+def bookcase(im, d, st, keys, active, title, data):
+    """A library shelf: thin books on both sides and seven thick ones lying down, the pages; the open one is pulled out."""
+    gradient(im, 0, 0, W, 118, "#4A2E1D", "#6B452C")
+    rnd = random.Random(14)
+    cols = ["#8C2F39", "#2F6B5E", "#C98A2B", "#355C7D", "#7B5E7B", "#6E7B45", "#B0603A"]
+    x = 830
+    while x < W - 6:                                                # standing books behind the title
+        w, h = rnd.uniform(9, 20), rnd.uniform(30, 43)
+        box(d, x, 50 - h, w, h, rnd.choice(cols), 1)
+        box(d, x, 50 - h * 0.8, w, 2.4, "#E9CF9A")
+        x += w + 0.8
+    box(d, 0, 50, W, 6, "#2A180E")
+    for i, ((x, y, w, h), k) in enumerate(zip(tabs(st, len(keys)), keys)):
+        on = k == active
+        top = y + 14 - (7 if on else 0)
+        col = "#F3DFAF" if on else cols[i % 7]
+        box(d, x, top, w, 40, col, 4)
+        for a in (9, 14, w - 16, w - 11):
+            box(d, x + a, top, 2, 40, "#B8862E" if on else "#E9CF9A")
+    box(d, 0, 112, W, 6, "#2A180E")
+    write(d, 22, 26, title, fit(d, title, "georgiab.ttf,arialbd.ttf", 27, 780), "#FFF3DA")
+    box(d, 0, 118, W, H, st["BG"])
+
+
+def paw(d, x, y, r, col):
+    oval(d, x, y + r * 0.35, r * 0.62, col)
+    for a, b in ((-0.75, -0.25), (-0.28, -0.75), (0.28, -0.75), (0.75, -0.25)):
+        oval(d, x + a * r, y + b * r, r * 0.27, col)
+
+
+def shelter(im, d, st, keys, active, title, data):
+    """An animal shelter: paw prints cross a green wall and every page is a name tag on a collar."""
+    gradient(im, 0, 0, W, 118, "#D6E8DF", "#B9D6CB")
+    for i in range(13):
+        paw(d, 760 + i * 40, 26 + (11 if i % 2 else -3), 9, "#9CC4B6")
+    for bx, c in ((1196, "#E07A3F"), (1120, "#2C7A73")):                                                  # a cat and a dog look over the edge
+        oval(d, bx, 48, 21, c)
+    poly(d, ((1177, 40), (1180, 16), (1194, 30)), "#E07A3F")
+    poly(d, ((1215, 40), (1212, 16), (1198, 30)), "#E07A3F")
+    d.ellipse((1096 * S, 30 * S, 1108 * S, 62 * S), fill="#1D5B55")
+    d.ellipse((1132 * S, 30 * S, 1144 * S, 62 * S), fill="#1D5B55")
+    for bx in (1196, 1120):
+        for e in (-7, 7):
+            oval(d, bx + e, 45, 2.6, "#1B2422")
+        oval(d, bx, 53, 2.8, "#1B2422")
+    ts = tabs(st, len(keys))
+    box(d, 0, 74, W, 9, "#8A4B2A")
+    for (x, y, w, h), k in zip(ts, keys):
+        on = k == active
+        box(d, x, y, w, h, "#E07A3F" if on else "#FFFFFF", 20, "#23504C", 1.6)
+        oval(d, x + 14, y + h / 2, 3, "#23504C")
+        paw(d, x + w - 18, y + h / 2, 6, "#FFD9C2" if on else "#CADAD3")
+    write(d, 22, 34, title, fit(d, title, "trebucbd.ttf,arialbd.ttf", 27, 720), "#23504C")
+    box(d, 0, 118, W, H, st["BG"])
+
+
+def menuboard(im, d, st, keys, active, title, data):
+    """A chalk menu board with a checked cloth under it; the pages are the courses."""
+    box(d, 0, 0, W, 118, "#1F2A26")
+    rnd = random.Random(3)
+    for _ in range(420):
+        x, y = rnd.uniform(0, W), rnd.uniform(0, 104)
+        d.line([(x * S, y * S), ((x + rnd.uniform(4, 22)) * S, (y + rnd.uniform(-2, 2)) * S)], fill="#26342F", width=S)
+    for i in range(0, W, 12):
+        for j in range(2):
+            if (i // 12 + j) % 2:
+                box(d, i, 109 + j * 5, 12, 5, "#C8453B")
+            else:
+                box(d, i, 109 + j * 5, 12, 5, "#F4F2EA")
+    for cx in (1130, 1215):                                          # plates with cutlery, in chalk
+        d.ellipse(((cx - 24) * S, 8 * S, (cx + 24) * S, 56 * S), outline="#DAD7CB", width=round(1.6 * S))
+        d.ellipse(((cx - 15) * S, 17 * S, (cx + 15) * S, 47 * S), outline="#8FA398", width=S)
+    for a in (-3, 0, 3):
+        d.line([((1172 + a) * S, 12 * S), ((1172 + a) * S, 26 * S)], fill="#DAD7CB", width=S)
+    d.line([(1172 * S, 26 * S), (1172 * S, 54 * S)], fill="#DAD7CB", width=round(2 * S))
+    write(d, 24, 33, title, fit(d, title, "trebucbd.ttf,arialbd.ttf", 27, 1040), "#F4F2EA")
+    for (x, y, w, h), k in zip(tabs(st, len(keys)), keys):
+        on = k == active
+        box(d, x, y, w, h, "#8FD694" if on else "#2B3A34", 4, "#DAD7CB", 1.2)
+    box(d, 0, 118, W, H, st["BG"])
+
+
 SCENES = {"marquee": marquee, "dossier": dossier, "gambit": gambit, "heritage": heritage, "station": station, "departures": departures,
-          "kennel": kennel, "flock": flock, "briefing": briefing, "brigade": brigade, "summit": summit, "boulevard": boulevard}
+          "kennel": kennel, "flock": flock, "briefing": briefing, "brigade": brigade, "summit": summit, "boulevard": boulevard,
+          "lineage": lineage, "scrapyard": scrapyard, "barbell": barbell,
+          "beacon": beacon, "highrise": highrise, "tidal": tidal, "bolide": bolide, "clapper": clapper, "crossing": crossing, "bookcase": bookcase, "shelter": shelter, "menuboard": menuboard}
 
 
 def draw(name, st, keys, title, out, data=None):
     """Write scene_<page>.jpg for every page key into the folder `out`; data = [(label, "1.74"), ...] for a scene that shows numbers."""
     Path(out).mkdir(parents=True, exist_ok=True)
+    scene = SCENES.get(name) or importlib.import_module(f"styles.{name}").scene
     for k in keys:
         im = Image.new("RGB", (W * S, H * S), st["BG"])
-        SCENES[name](im, ImageDraw.Draw(im), st, keys, k, title, data)
+        scene(im, ImageDraw.Draw(im), st, keys, k, title, data)
         im.resize((1920, 1080), Image.LANCZOS).save(Path(out) / f"scene_{k}.jpg", quality=91, subsampling=0, optimize=True)

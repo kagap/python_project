@@ -17,6 +17,7 @@ import argparse
 import base64
 import csv
 import gzip
+import importlib
 import io
 import json
 import os
@@ -581,12 +582,77 @@ STYLES = {
                       EDGE="#DCCFB5", nav_text="#FFFFFF", nav_active_text="#FFFFFF", radius=8, border=1, dark=False, title_card=False, top_slicers=False,
                       callout="TEAL", heat=("#FFFCF5", "#CFE3BF", "#86B878"), heat_text="ink", donut_bottom=True,
                       series=["#4E8A4A", "#D9772B", "#7C8A97", "#C9A227", "#8C4A3C", "#3E8E9E", "#A9C48F", "#7B5E8C"]),
+    # a family tree on old paper: a branch with leaves and the pages on wooden name plates (surnames)
+    "lineage": dict(nav="scene", scene="lineage", tabs=dict(x=22, y=70, w=164, h=34, dx=177, dy=0), top=130, font="Georgia", NAVY="#4A3422", TEAL="#7A4E2B", ACCENT="#B5482F", INK="#33261A", MUTED="#7C6A55", BG="#F3E9D6", CARD="#FFFBF1",
+                    EDGE="#DCCBAA", nav_text="#4A3422", nav_active_text="#FFF6E0", radius=6, border=1, dark=False, title_card=False, top_slicers=False,
+                    callout="TEAL", heat=("#FFFBF1", "#E9CFA0", "#C9985A"), heat_text="ink", donut_bottom=True,
+                    series=["#7A4E2B", "#5F7F3F", "#B5482F", "#D3A03C", "#3F6E74", "#8C5A7A", "#A9B77F", "#9A8D7C"]),
+    # a scrapyard: stacks of crushed cars and the pages as British rear number plates (cars that disappear)
+    "scrapyard": dict(nav="scene", scene="scrapyard", tabs=dict(x=22, y=74, w=160, h=36, dx=177, dy=0), top=130, font="Bahnschrift", NAVY="#23272B", TEAL="#B4531F", ACCENT="#2F6F9F", INK="#22262A", MUTED="#697178", BG="#E4E3DE", CARD="#FBFAF7",
+                      EDGE="#C9C7BF", nav_text="#15171A", nav_active_text="#15171A", radius=4, border=1, dark=False, title_card=False, top_slicers=False,
+                      callout="TEAL", heat=("#FBFAF7", "#F0C39A", "#DB8A4E"), heat_text="ink", donut_bottom=True,
+                      series=["#B4531F", "#2F6F9F", "#E0A526", "#5C7F5A", "#7B8790", "#8E3B46", "#6FA8B8", "#4A4F55"]),
+    # a dark gym: a loaded barbell whose plates are the pages (powerlifting)
+    "barbell": dict(nav="scene", scene="barbell", tabs=dict(x=60, y=62, w=150, h=46, dx=167, dy=0), top=130, font="Bahnschrift", NAVY="#0E0F12", TEAL="#FFC629", ACCENT="#E5383B", INK="#F3F3F0", MUTED="#A3A6AD", BG="#17191D", CARD="#22252B",
+                    EDGE="#3A3E47", nav_text="#FFFFFF", nav_texts=["#FFFFFF", "#FFFFFF", "#15171A", "#FFFFFF", "#15171A", "#FFFFFF", "#FFFFFF"], nav_active_text="#15171A", radius=4, border=1, dark=True, title_card=False, top_slicers=False,
+                    callout="TEAL", heat=("#22252B", "#6B5317", "#A87C12"), heat_text="ink", donut_bottom=True,
+                    series=["#FFC629", "#4D9DE0", "#E5383B", "#3BB273", "#C9CCD3", "#B07BE0", "#F2894B", "#6F7682"]),
+    # a coast at night: a lighthouse whose beam falls on the open page (lighthouses)
+    "beacon": dict(nav="scene", scene="beacon", tabs=dict(x=150, y=72, w=148, h=36, dx=158, dy=0), top=130, font="Georgia", NAVY="#0B1A33", TEAL="#F4C95D", ACCENT="#E4572E", INK="#EEF2F8", MUTED="#9FB0C9", BG="#0F2140", CARD="#17305A",
+                  EDGE="#2B4A7C", nav_text="#C9D6EA", nav_active_text="#0B1A33", radius=6, border=1, dark=True, title_card=False, top_slicers=False, 
+                  callout="TEAL", heat=('#17305A', '#6B6438', '#A8893A'), heat_text="ink", donut_bottom=True,
+                  series=['#F4C95D', '#E4572E', '#5BC0BE', '#C9D6EA', '#8E7DBE', '#7FB069', '#3F88C5', '#D9A48F']),
+    # a city at dusk: every page is a tower with lit windows (skyscrapers)
+    "highrise": dict(nav="scene", scene="highrise", tabs=dict(x=22, y=60, w=150, h=58, dx=178, dy=0), top=130, font="Bahnschrift", NAVY="#1E1B3A", TEAL="#D9572B", ACCENT="#3C6E9F", INK="#25223B", MUTED="#74708C", BG="#F3EFF4", CARD="#FFFFFF",
+                  EDGE="#D9D2E0", nav_text="#F6E7C1", nav_active_text="#25223B", radius=6, border=1, dark=False, title_card=False, top_slicers=False, tab_low=True,
+                  callout="TEAL", heat=('#FFFFFF', '#F6CDB0', '#E88F5F'), heat_text="ink", donut_bottom=True,
+                  series=['#D9572B', '#3C6E9F', '#E3A72F', '#6C5B9E', '#4E9E86', '#B2476B', '#8FA3B8', '#4B4866']),
+    # the great wave: the pages ride on its foam (tsunamis and eruptions)
+    "tidal": dict(nav="scene", scene="tidal", tabs=dict(x=22, y=68, w=158, h=36, dx=177, dy=0), top=130, font="Georgia", NAVY="#12355B", TEAL="#1B6CA8", ACCENT="#D1495B", INK="#17293D", MUTED="#61748A", BG="#EEF3F2", CARD="#FFFFFF",
+                  EDGE="#C8D8DD", nav_text="#12355B", nav_active_text="#FFFFFF", radius=10, border=1, dark=False, title_card=False, top_slicers=False, 
+                  callout="TEAL", heat=('#FFFFFF', '#A9CFE3', '#5E9FC6'), heat_text="ink", donut_bottom=True,
+                  series=['#1B6CA8', '#D1495B', '#EDAE49', '#2E8B7F', '#7A5C8E', '#8DA9BD', '#C97B4A', '#30496B']),
+    # a night sky with fireballs: each page a glowing head with a tail (bolides)
+    "bolide": dict(nav="scene", scene="bolide", tabs=dict(x=42, y=66, w=140, h=38, dx=176, dy=0), top=130, font="Bahnschrift", NAVY="#070B1A", TEAL="#FF9A3C", ACCENT="#6EC5FF", INK="#F2F0EA", MUTED="#9AA3BD", BG="#0B1126", CARD="#141C38",
+                  EDGE="#2A3560", nav_text="#D7DCEC", nav_active_text="#1A0F05", radius=8, border=1, dark=True, title_card=False, top_slicers=False, 
+                  callout="TEAL", heat=('#141C38', '#6A4320', '#A8641F'), heat_text="ink", donut_bottom=True,
+                  series=['#FF9A3C', '#6EC5FF', '#FF5D5D', '#B9A7FF', '#7DDBA3', '#FFE08A', '#8C97B8', '#E78AC3']),
+    # a film clapper: black slate, striped arm, the pages written in chalk boxes (film locations)
+    "clapper": dict(nav="scene", scene="clapper", tabs=dict(x=22, y=72, w=160, h=36, dx=177, dy=0), top=130, font="Bahnschrift", NAVY="#17181B", TEAL="#C8102E", ACCENT="#1F6F78", INK="#1C1D20", MUTED="#6D6E73", BG="#F1F0EC", CARD="#FFFFFF",
+                  EDGE="#D5D3CC", nav_text="#F2F2EE", nav_active_text="#17181B", radius=3, border=1, dark=False, title_card=False, top_slicers=False, 
+                  callout="TEAL", heat=('#FFFFFF', '#F3C1C8', '#DE7A89'), heat_text="ink", donut_bottom=True,
+                  series=['#C8102E', '#1F6F78', '#E0A030', '#4F5D75', '#8A5A83', '#6C9A5B', '#9A9C9F', '#2D3142']),
+    # a scramble crossing seen from above: the white stripes are the pages (pedestrians)
+    "crossing": dict(nav="scene", scene="crossing", tabs=dict(x=22, y=62, w=160, h=46, dx=177, dy=0), top=130, font="Bahnschrift", NAVY="#33363B", TEAL="#0C7C59", ACCENT="#F26419", INK="#23262A", MUTED="#6B7077", BG="#EDEEEC", CARD="#FFFFFF",
+                  EDGE="#CFD2D1", nav_text="#33363B", nav_active_text="#FFFFFF", radius=2, border=1, dark=False, title_card=False, top_slicers=False, 
+                  callout="TEAL", heat=('#FFFFFF', '#A8DBC8', '#55B391'), heat_text="ink", donut_bottom=True,
+                  series=['#0C7C59', '#F26419', '#2F6690', '#F6AE2D', '#86629C', '#7C8A8F', '#C44536', '#94C595']),
+    # a library: the pages are the spines of big books on a shelf (loans)
+    "bookcase": dict(nav="scene", scene="bookcase", tabs=dict(x=22, y=58, w=150, h=56, dx=177, dy=0), top=130, font="Georgia", NAVY="#3B2417", TEAL="#8C2F39", ACCENT="#2F6B5E", INK="#2B2019", MUTED="#7A6A5B", BG="#F5EFE6", CARD="#FFFDF8",
+                  EDGE="#DDD0BD", nav_text="#FFF6E3", nav_active_text="#3B2417", radius=6, border=1, dark=False, title_card=False, top_slicers=False, tab_low=True,
+                  callout="TEAL", heat=('#FFFDF8', '#F0CDB5', '#D9946F'), heat_text="ink", donut_bottom=True,
+                  series=['#8C2F39', '#2F6B5E', '#C98A2B', '#355C7D', '#7B5E7B', '#9BAA6B', '#B0603A', '#8D8579']),
+    # a shelter: paw prints lead past the pens, which are the pages (animals that wait for a home)
+    "shelter": dict(nav="scene", scene="shelter", tabs=dict(x=22, y=68, w=158, h=42, dx=177, dy=0), top=130, font="Trebuchet MS", NAVY="#23504C", TEAL="#E07A3F", ACCENT="#2C7A73", INK="#22322F", MUTED="#667A76", BG="#F0F5F1", CARD="#FFFFFF",
+                  EDGE="#CADAD3", nav_text="#23504C", nav_active_text="#FFFFFF", radius=12, border=1, dark=False, title_card=False, top_slicers=False, 
+                  callout="TEAL", heat=('#FFFFFF', '#F8D3BB', '#EBA078'), heat_text="ink", donut_bottom=True,
+                  series=['#E07A3F', '#2C7A73', '#E9B44C', '#5D7FA3', '#B25D75', '#8FB08C', '#8A7F78', '#3F5F5B']),
+    # a menu board in chalk with a checked tablecloth: the pages are the courses (food hygiene)
+    "menuboard": dict(nav="scene", scene="menuboard", tabs=dict(x=22, y=68, w=158, h=36, dx=177, dy=0), top=130, font="Trebuchet MS", NAVY="#1F2A26", TEAL="#8FD694", ACCENT="#FFB84D", INK="#F4F2EA", MUTED="#A8B5AC", BG="#25322D", CARD="#2F3E38",
+                  EDGE="#48594F", nav_text="#E9E6DA", nav_active_text="#1F2A26", radius=4, border=1, dark=True, title_card=False, top_slicers=False, 
+                  callout="TEAL", heat=('#2F3E38', '#4A7350', '#63965F'), heat_text="ink", donut_bottom=True,
+                  series=['#8FD694', '#FFB84D', '#FF7B6B', '#7CC6E8', '#E8E3D0', '#C9A0DC', '#B9C46A', '#93A39A']),
     # warm white with a burgundy rail on the right-hand side
     "bordeaux": dict(nav="right", nav_w=180, NAVY="#4A1424", TEAL="#8C2740", ACCENT="#C9A227", INK="#2B1A1F", MUTED="#7A6168", BG="#F6F1EE", CARD="#FFFFFF",
                      EDGE="#E6D9D4", nav_text="#E8CDD3", nav_active_text="#4A1424", radius=10, border=1, dark=False, title_card=False, top_slicers=False,
                      callout="TEAL", heat=("#FBF3F0", "#D89AA8", "#8C2740"),
                      series=["#8C2740", "#C9A227", "#5E7F6B", "#D98E73", "#4A1424", "#9DB4A4", "#E3C770", "#B86B7E"]),
 }
+for _n in (f.stem for f in sorted((Path(__file__).resolve().parent / "styles").glob("[a-z]*.py"))):          # one file per style
+    try:
+        STYLES[_n] = dict(importlib.import_module(f"styles.{_n}").STYLE, nav="scene", scene=_n)
+    except Exception as e:
+        print(f"WARN style {_n} not loaded: {e}")
 STYLE = dict(STYLES["clean"])
 NAVY = TEAL = ACCENT = INK = MUTED = BG = CARD = EDGE = ""
 STYLE_NAME = "clean"
@@ -1006,7 +1072,7 @@ def v_gen(page, key, kind, table, roles, fmts, title, x, y, w, h, z, tip=None, s
         col_name, mapping = colors
         v.setdefault("objects", {})["dataPoint"] = [{"properties": {"fill": solid(col)},
                                                      "selector": {"data": [{"scopeId": {"Comparison": {"ComparisonKind": 0, "Left": fld_col(table, col_name),
-                                                                                                        "Right": {"Literal": {"Value": "'" + label + "'"}}}}}]}}
+                                                                                                        "Right": {"Literal": {"Value": "'" + label.replace("'", "''") + "'"}}}}}]}}
                                                     for label, col in mapping.items()]
     if no_labels and kind == "scatterChart":       # a scatter of many points: no labels, no axis titles
         v["objects"]["categoryLabels"][0]["properties"]["show"] = flag(False)
@@ -1047,7 +1113,7 @@ def v_heat(page, table, rows_col, cols_col, measure, fmts, title, x, y, w, h, z,
              "Columns": {"projections": [proj(fld_col(table, cols_col), table, cols_col, active=True)]},
              "Values": {"projections": [proj(fld_meas(table, measure), table, measure, fmts[measure])]}}
     v = {"visualType": "pivotTable", "query": {"queryState": state}, "objects": objects, "visualContainerObjects": card_objects(title), "drillFilterOtherVisuals": True}
-    return container(page, f"heat-{rows_col}-{cols_col}", x, y, w, h, z, v)
+    return container(page, f"heat-{rows_col}-{cols_col}-{title}", x, y, w, h, z, v)
 
 
 def v_tilemap(page, table, row_col, col_col, label_measure, color_measure, fmts, title, x, y, w, h, z, size=26, padding=18):
@@ -1219,7 +1285,7 @@ def layout_lab(c):
 
 def v_insight(page, key, big, text, x, y, w, h, z):
     """A card with one big number and a sentence (the story layout's commentary)."""
-    colour = {"INK": INK, "TEAL": TEAL, "ACCENT": ACCENT}[STYLE["callout"]]
+    colour = {"INK": INK, "TEAL": TEAL, "ACCENT": ACCENT, "NAVY": NAVY}[STYLE["callout"]]
     return v_textbox(page, key, x, y, w, h, z, [(big, {"fontSize": "36pt", "fontWeight": "bold", "color": colour}), (text, {"fontSize": "15pt", "color": INK})], card=True)
 
 
@@ -1542,7 +1608,7 @@ def stripe_objects(table, band_col):
     n = len(STRIPE_BANDS)
     colours = [mix(lo, mid, i / ((n - 1) / 2)) if i <= (n - 1) / 2 else mix(mid, hi, (i - (n - 1) / 2) / ((n - 1) / 2)) for i in range(n)]
     points = [{"properties": {"fill": solid(col)},
-               "selector": {"data": [{"scopeId": {"Comparison": {"ComparisonKind": 0, "Left": fld_col(table, band_col), "Right": {"Literal": {"Value": "'" + label + "'"}}}}}]}}
+               "selector": {"data": [{"scopeId": {"Comparison": {"ComparisonKind": 0, "Left": fld_col(table, band_col), "Right": {"Literal": {"Value": "'" + label.replace("'", "''") + "'"}}}}}]}}
               for label, col in zip(STRIPE_BANDS, colours)]
     return {"dataPoint": points, "categoryAxis": [{"properties": {"show": off, "innerPadding": num(0)}}],
             "valueAxis": [{"properties": {"show": off, "gridlineShow": off}}], "labels": [{"properties": {"show": off}}],
@@ -3831,6 +3897,77 @@ def layout_trees(c):
     add("clusteredBarChart", (mw + 110 + gap, 392, sw - 110, 316), district, remark, "Remarkable trees by district", units=1)
 
 
+def layout_spec(c):
+    """The pages come from a JSON file (--pages) and not from code. A page = {"key", "tab", "title", "kpi": [measures], "prec": [measures], "rows": [[weight, [[weight, item or [items one under another]], ...]], ...]};
+    the rows share the height and the items of a row its width by their weights. An item = {"kind", "cat", "m" (one or a list), "title"} and, if needed, series, sort, filter [column, [values]], units,
+    labels (false = none), full (whole numbers on the axis), years [from, to], colors [column, {label: colour}], stack (100% kinds are kinds of Power BI). Kinds of its own: heat (cat, series, m, first = width of the headings),
+    rank (cols, m, bar, sort_by, asc), map (cell, m = [x, y], series, ranges, colors), bubble (cat, m = [x, y, size], series), treemap (cat, m)."""
+    t, f, gap = c.table, c.fmts, c.gap
+
+    def draw(it, x, y, w, h, pid, vis, nz, add):
+        kind, title, flt = it["kind"], it["title"], tuple(it["filter"]) if it.get("filter") else None
+        pos = c.g(x, y, w, h)
+        if kind == "heat":
+            fill = (it["n"][0], it["n"][1], it.get("first", 130)) if it.get("n") else None
+            v = v_heat(pid, t, it["cat"], it["series"], it["m"], f, title, *pos, nz(), size=it.get("size", 9), totals=False, fill=fill)
+            vis.append(only(v, t, *flt, pid) if flt else v)
+        elif kind == "rank":
+            vis.append(v_rank(pid, t, it["cols"], it["m"], it["bar"], f, title, *pos, nz(), it.get("sort_by", it["bar"]), vfilter=flt, direction="Ascending" if it.get("asc") else "Descending", size=it.get("size", 10)))
+        elif kind == "treemap":
+            vis.append(v_treemap(pid, t, fld_col(t, it["cat"]), it["cat"], it["m"], f[it["m"]], title, *pos, nz(), tip=c.tip, units=1))
+        elif kind == "map":
+            vis.append(v_gen(pid, "map", "scatterChart", t, {"Category": [("c", it["cell"])], "X": [("m", it["m"][0])], "Y": [("m", it["m"][1])], "Series": [("c", it["series"])]}, f, title, *pos, nz(), tip=c.tip,
+                             legend=True, no_labels=True, ranges=it.get("ranges"), colors=(it["series"], it["colors"]) if it.get("colors") else None, vfilter=flt))
+        elif kind == "bubble":
+            roles = {"Category": [("c", it["cat"])], "X": [("m", it["m"][0])], "Y": [("m", it["m"][1])]}
+            if len(it["m"]) > 2:
+                roles["Size"] = [("m", it["m"][2])]
+            if it.get("series"):
+                roles["Series"] = [("c", it["series"])]
+            vis.append(v_gen(pid, "bubble", "scatterChart", t, roles, f, title, *pos, nz(), tip=c.tip, legend=bool(it.get("series")), vfilter=flt, ranges=it.get("ranges")))
+        else:
+            extra = {}
+            if it.get("labels") is False:
+                extra.update(NO_LABELS)
+            if it.get("full"):
+                extra.update(FULL_AXIS)
+            if it.get("years"):
+                extra.update(year_axis(*it["years"]))
+            kw = {k: it[k] for k in ("units", "y2") if it.get(k)}
+            if it.get("colors"):
+                kw["colors"] = tuple(it["colors"])
+            add(kind, (x, y, w, h), it["cat"], it["m"], title, series=it.get("series"), sort=tuple(it["sort"]) if it.get("sort") else None, vfilter=flt, extra=extra or None, **kw)
+        if it.get("also"):                       # a second visual-level filter
+            cfg = filter_config(t, it["also"][0], it["also"][1], pid, "also-" + vis[-1]["name"])
+            if vis[-1].get("filterConfig"):
+                vis[-1]["filterConfig"]["filters"] += cfg["filters"]
+            else:
+                vis[-1]["filterConfig"] = cfg
+
+    for page in PAGES:
+        pid, vis, nz = c.new_page(page["key"], page.get("title", page["tab"]))
+        add = adder(c, pid, vis, nz)
+        top = 64
+        if page.get("kpi"):
+            kpi_row(c, pid, vis, nz, page["kpi"], h=88, spark=0, plain=[m for m in page["kpi"] if m not in page.get("prec", [])], prec=page.get("prec", []))
+            top = 164
+        rows = page["rows"]
+        total = sum(q[0] for q in rows)
+        free, y = 708 - top - gap * (len(rows) - 1), top
+        for weight, items in rows:
+            h, x = free * weight / total, 0
+            wsum = sum(q[0] for q in items)
+            for iw, it in items:
+                w = (CW - gap * (len(items) - 1)) * iw / wsum
+                part = it if isinstance(it, list) else [it]
+                ph = (h - gap * (len(part) - 1)) / len(part)
+                for j, one in enumerate(part):
+                    draw(one, x, y + j * (ph + gap), w, ph, pid, vis, nz, add)
+                x += w + gap
+            y += h + gap
+
+
+PAGES = []                    # the pages of the spec layout, read from --pages
 LAYOUT_PAGES = {
     "dogs": [("overview", "Park"), ("names", "Names"), ("breeds", "Breeds"), ("places", "Neighbourhoods"), ("ages", "Ages"), ("details", "Details"), ("about", "About")],
     "strikes": [("overview", "Overview"), ("species", "Species"), ("airports", "Airports"), ("flight", "In flight"), ("damage", "Damage"), ("details", "Details"), ("about", "About")],
@@ -3893,11 +4030,11 @@ LAYOUTS = {"pulse": layout_pulse, "flow": layout_flow, "lab": layout_lab, "board
            "sats": layout_sats, "roads": layout_roads, "fx": layout_fx,
            "congress": layout_congress, "storms": layout_storms, "league": layout_league, "planets": layout_planets, "wikitop": layout_wikitop, "nations": layout_nations, "prices": layout_prices, "estate": layout_estate, "plants": layout_plants, "refugees": layout_refugees, "recalls": layout_recalls, "harvest": layout_harvest, "meteorites": layout_meteorites, "cities": layout_cities,
            "top10": layout_top10, "breaches": layout_breaches, "chess": layout_chess, "unesco": layout_unesco, "pump": layout_pump, "flights": layout_flights,
-           "dogs": layout_dogs, "strikes": layout_strikes, "wars": layout_wars, "rescues": layout_rescues, "climbs": layout_climbs, "trees": layout_trees}
+           "dogs": layout_dogs, "strikes": layout_strikes, "wars": layout_wars, "rescues": layout_rescues, "climbs": layout_climbs, "trees": layout_trees, "spec": layout_spec}
 
 
 def theme_json():
-    call = {"INK": INK, "TEAL": TEAL, "ACCENT": ACCENT}[STYLE["callout"]]
+    call = {"INK": INK, "TEAL": TEAL, "ACCENT": ACCENT, "NAVY": NAVY}[STYLE["callout"]]
     return {"name": f"pbigen {STYLE_NAME}", "dataColors": STYLE["series"], "background": CARD, "foreground": INK, "tableAccent": TEAL,
             "good": TEAL, "neutral": MUTED, "bad": ACCENT, "maximum": TEAL, "center": MUTED, "minimum": ACCENT,
             "textClasses": {"callout": {"fontSize": 26, "fontFace": STYLE["font"] if STYLE["font"] != "Segoe UI" else "Segoe UI Semibold", "color": call},
@@ -4557,7 +4694,7 @@ def main():
     ap.add_argument("--style", choices=sorted(STYLES), default="clean",
                     help="look of the report: scene styles with drawn pages: marquee (cinema front), dossier (case file), gambit (chessboard), heritage (aqueduct), station (petrol station, see --board), departures (split-flap board); ember (night sky with a comet), warming (stripes of the years in the header, see --stripes), passport (dark green cover, cream cards, a red stamp box), label (white and black with heavy rules), field (wheat header with furrows), receipt (till roll, monospace, dashed rule), skyline (sky-blue header with buildings), voltage (near-black with a caution-tape strip), wiki (white, grey sidebar, blue links), sunrise (cream, orange header with dropdown filters), vintage (aged paper, ink icons, a lettered title, needs --assets), capitol (parchment, navy bar with stars), cyclone (deep sea blue, floating menu), pitch (mown stripes, yellow card), blueprint (drawing-board blue, orange menu), tarmac (a bar with a yellow centre line, road-sign tabs), bank (mint paper, green bars, gold, tabs at the bottom), atlas (UN blue, tabs on a rule), riviera (sand and teal with a filter panel), brick (yellow bar with studs), meadow (cream and forest green, pages in a pill), radar (green-black with a radar disc), loop (black bar with line-coloured bullets), helpdesk (navy web app with sidebar filters), orchid (dark indigo dashboard), lilac (light lavender dashboard), laurel (black and gold, serif title), solar (indigo with a sun and an orbit of pages), basalt (light with a slim numbered rail), frost (airy ice blue, centred title), pastel (pink and lavender, floating side card), newsprint (a front page in black and red), storm (slate with a numbered rail), terminal (amber on black), garage (cream with a bottom dock),  clean (light, left menu), midnight (dark blue, filters in the header), sunset (brown and orange, tabs on top), "
                          "violet (purple, left menu), neon (black with cyan, tabs at the bottom), paper (cream, serif headline), bordeaux (burgundy rail on the right)")
-    ap.add_argument("--layout", choices=["classic", "pulse", "flow", "lab", "board", "story", "mix", "atlas", "macro", "catalog", "climate", "pyramid", "bump", "people", "cycle", "quake", "desk", "market", "grid", "nutri", "orbits", "transit", "world", "holiday", "bricks", "sats", "roads", "fx", "congress", "storms", "league", "planets", "wikitop", "nations", "prices", "estate", "plants", "refugees", "recalls", "harvest", "meteorites", "cities", "top10", "breaches", "chess", "unesco", "pump", "flights", "dogs", "strikes", "wars", "rescues", "climbs", "trees"], default="classic",
+    ap.add_argument("--layout", choices=["classic", "pulse", "flow", "lab", "board", "story", "mix", "atlas", "macro", "catalog", "climate", "pyramid", "bump", "people", "cycle", "quake", "desk", "market", "grid", "nutri", "orbits", "transit", "world", "holiday", "bricks", "sats", "roads", "fx", "congress", "storms", "league", "planets", "wikitop", "nations", "prices", "estate", "plants", "refugees", "recalls", "harvest", "meteorites", "cities", "top10", "breaches", "chess", "unesco", "pump", "flights", "dogs", "strikes", "wars", "rescues", "climbs", "trees", "spec"], default="classic",
                     help="which pages and charts: classic (bars, donut, scatter, matrices), pulse (time series: combo, heat map, stacked area, gauge), "
                          "flow (categories: funnel, ribbon, waterfall, 100%% stacked), lab (numeric columns: gauge, small multiples, scatter by group), "
                          "board (a ranked table with data bars, actual against target), story (insight cards beside the charts), mix (stacked columns and bars, air-quality bands), "
@@ -4579,7 +4716,13 @@ def main():
     ap.add_argument("--source", help="data source and licence, shown on the About page")
     ap.add_argument("--embed", action="store_true", help="store the data inside the model (CSV only) so the project does not depend on the file's location")
     ap.add_argument("--open", action="store_true", help="open the project in Power BI Desktop when done (Windows)")
+    ap.add_argument("--pages", help="the JSON file with the pages of the spec layout (see layout_spec)")
     args = ap.parse_args()
+    if (args.layout == "spec") != bool(args.pages):
+        sys.exit("--layout spec and --pages go together")
+    if args.pages:
+        PAGES[:] = json.loads(Path(args.pages).read_text(encoding="utf-8"))
+        LAYOUT_PAGES["spec"] = [(q["key"], q["tab"]) for q in PAGES] + [("details", "Details"), ("about", "About")]
     apply_style(args.style)
     if args.stripes:
         STYLE["stripes"] = [x.strip() for x in Path(args.stripes).read_text().split(",") if x.strip()]
@@ -4601,6 +4744,8 @@ def main():
     if args.only_custom:
         metrics = []
     custom = parse_custom_measures(args.measure, table)
+    if any(m[0].lower() == args.rows_name.lower() for m in custom):      # the model would get the measure twice and Desktop would open an empty report
+        sys.exit(f"the --rows-name {args.rows_name!r} is also the name of a --measure: choose another one")
     measures = build_measures(table, args.rows_name, metrics, custom)
     clash = sorted({m[0] for m in measures} & {c["name"] for c in cols} | ({"Month", "Year"} & {m[0] for m in measures} if date else set()))
     if clash:
