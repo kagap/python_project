@@ -551,6 +551,36 @@ STYLES = {
                        EDGE="#C6CFD7", nav_text="#F4F6F7", nav_active_text="#14181C", radius=4, border=1, dark=False, title_card=False, top_slicers=False,
                        callout="INK", heat=("#FFFFFF", "#FBD9A6", "#EF8A4A"), heat_text="ink", donut_bottom=True,
                        series=["#0A6EBD", "#E8590C", "#FFC400", "#5B7083", "#2A9D8F", "#9B5DE5", "#D7263D", "#8FB8DE"]),
+    # a park: a wooden sign, bones on the lawn as pages (dogs)
+    "kennel": dict(nav="scene", scene="kennel", tabs=dict(x=18, y=70, w=160, h=36, dx=180.6, dy=0), top=124, font="Trebuchet MS", NAVY="#2E5A2C", TEAL="#3F7D3B", ACCENT="#E07A1F", INK="#2B2A20", MUTED="#6D6A55", BG="#F3EEDC", CARD="#FFFDF5",
+                   EDGE="#DDD3B4", nav_text="#4A3A1E", nav_active_text="#4A2E05", radius=12, border=1, dark=False, title_card=False, top_slicers=False,
+                   callout="TEAL", heat=("#FFFDF5", "#D3E6B8", "#8FC07A"), heat_text="ink", donut_bottom=True,
+                   series=["#3F7D3B", "#E07A1F", "#2F7FA8", "#A8743F", "#C94F6D", "#8C6BB1", "#E0B030", "#7E8B74"]),
+    # the sky over an airfield: a plane, a V of birds and the pages as clouds (wildlife strikes)
+    "flock": dict(nav="scene", scene="flock", tabs=dict(x=16, y=62, w=164, h=44, dx=180.6, dy=0), tab_low=True, top=128, NAVY="#12324C", TEAL="#1F78B8", ACCENT="#F0701E", INK="#14283A", MUTED="#587086", BG="#E6F1F8", CARD="#FFFFFF",
+                  EDGE="#C9DDEA", nav_text="#1B4A6E", nav_active_text="#FFFFFF", radius=10, border=1, dark=False, title_card=False, top_slicers=False,
+                  callout="INK", heat=("#FFFFFF", "#BFDDF0", "#6FB0DA"), heat_text="ink", donut_bottom=True,
+                  series=["#1F78B8", "#F0701E", "#8FA3B2", "#2A9D8F", "#E9B72C", "#7E5AA8", "#C8384B", "#66C2E0"]),
+    # a staff map: contour lines in the margins, typed strips pinned to the left edge (armed conflicts)
+    "briefing": dict(nav="scene", scene="briefing", scene_left=150, tabs=dict(x=12, y=84, w=124, h=36, dx=0, dy=48), top=76, font="Bahnschrift", NAVY="#4B4A3A", TEAL="#8E2F23", ACCENT="#5B6B4A", INK="#24231B", MUTED="#6A6753", BG="#E4E0CF", CARD="#F8F6EC",
+                     EDGE="#BDB696", nav_text="#2B2A20", nav_active_text="#F8F6EC", radius=1, border=1, dark=False, title_card=False, top_slicers=False,
+                     callout="INK", heat=("#F8F6EC", "#E3BFA9", "#C77A66"), heat_text="ink", donut_bottom=True,
+                     series=["#8E2F23", "#5B6B4A", "#C29A3A", "#3F5E73", "#8C825B", "#6B4A5E", "#B8693D", "#2B2A20"]),
+    # a fire engine from the side: a ladder with a cat, a chequered line, the pages as lockers (animal rescues)
+    "brigade": dict(nav="scene", scene="brigade", tabs=dict(x=16, y=71, w=170, h=36, dx=179.6, dy=0), top=128, NAVY="#1B1D22", TEAL="#C8202B", ACCENT="#1F4E9E", INK="#1B1D22", MUTED="#66707A", BG="#ECEEF1", CARD="#FFFFFF",
+                    EDGE="#D2D8DE", nav_text="#1B1D22", nav_active_text="#1B1D22", radius=5, border=1, dark=False, title_card=False, top_slicers=False,
+                    callout="TEAL", heat=("#FFFFFF", "#F7C9C4", "#E77F78"), heat_text="ink", donut_bottom=True,
+                    series=["#C8202B", "#1F4E9E", "#F0B400", "#5C6B78", "#2A9D8F", "#E8743B", "#8C6BB1", "#A9B4BE"]),
+    # the Himalaya before sunrise: snow peaks and prayer flags as pages, a dark page (climbing)
+    "summit": dict(nav="scene", scene="summit", tabs=dict(x=20, y=72, w=160, h=36, dx=180, dy=0), nav_text="#0B1530", nav_texts=["#FFFFFF", "#0B1530", "#FFFFFF", "#FFFFFF", "#0B1530", "#FFFFFF", "#0B1530"], nav_active_text="#0B1530", top=130, NAVY="#0A1124", TEAL="#6FB7FF", ACCENT="#FF9F43",
+                   INK="#EEF3FF", MUTED="#A9B8DA", BG="#0F1830", CARD="#182443", EDGE="#2D3C66", radius=6, border=1, dark=True, title_card=False, top_slicers=False,
+                   callout="TEAL", heat=("#182443", "#2C4A86", "#3F74C4"), heat_text="ink", donut_bottom=True,
+                   series=["#6FB7FF", "#FF9F43", "#F25F5C", "#4CC38A", "#F2D04B", "#B79CF2", "#E8EDF8", "#7C8DB5"]),
+    # a Paris boulevard: roofs, the tower and a row of trees whose crowns are the pages (street trees)
+    "boulevard": dict(nav="scene", scene="boulevard", tabs=dict(x=22, y=58, w=150, h=40, dx=181, dy=0), tab_low=True, top=130, font="Georgia", NAVY="#2C3A2B", TEAL="#4E8A4A", ACCENT="#D9772B", INK="#27301F", MUTED="#6E7160", BG="#F4EDDF", CARD="#FFFCF5",
+                      EDGE="#DCCFB5", nav_text="#FFFFFF", nav_active_text="#FFFFFF", radius=8, border=1, dark=False, title_card=False, top_slicers=False,
+                      callout="TEAL", heat=("#FFFCF5", "#CFE3BF", "#86B878"), heat_text="ink", donut_bottom=True,
+                      series=["#4E8A4A", "#D9772B", "#7C8A97", "#C9A227", "#8C4A3C", "#3E8E9E", "#A9C48F", "#7B5E8C"]),
     # warm white with a burgundy rail on the right-hand side
     "bordeaux": dict(nav="right", nav_w=180, NAVY="#4A1424", TEAL="#8C2740", ACCENT="#C9A227", INK="#2B1A1F", MUTED="#7A6168", BG="#F6F1EE", CARD="#FFFFFF",
                      EDGE="#E6D9D4", nav_text="#E8CDD3", nav_active_text="#4A1424", radius=10, border=1, dark=False, title_card=False, top_slicers=False,
@@ -672,7 +702,7 @@ def card_text():
 
 def fill_widths(table, names, measures, w, size):
     """Column widths that fill a table of width w (grid units): number columns by the length of their heading, the other text columns by a guess, the first column takes what is left."""
-    guess = {"Year": 60, "Age": 60, "Kind": 90, "Date": 120, "Breach_date": 125, "Added": 110, "Danger_since": 120, "Federation": 190, "Region": 235, "Source_kind": 235}
+    guess = {"Year": 60, "Age": 60, "Kind": 90, "Date": 120, "Breach_date": 125, "Added": 110, "Danger_since": 120, "Federation": 190, "Region": 235, "Source_kind": 235, "Address": 330, "District": 125, "Tree": 110, "Neighbourhood": 230, "Borough": 110}
     px = {m: min(max(len(m) * size * 0.78 + 26, 90), 190) for m in measures}
     px.update({n: guess.get(n, 150) for n in names[1:]})
     room = w * K - 46
@@ -929,7 +959,7 @@ def kind_objects(kind, legend=False, axis=None, units=None, categorical=True):
 
 def filter_config(table, col, values, page, key):
     """A visual-level filter: the column must be one of the values (text or whole numbers)."""
-    lit = lambda x: {"Literal": {"Value": f"{x}L" if isinstance(x, int) else "'" + str(x) + "'"}}
+    lit = lambda x: {"Literal": {"Value": f"{x}L" if isinstance(x, int) else "'" + str(x).replace("'", "''") + "'"}}
     return {"filters": [{"name": oid(page, key, "filter"), "field": fld_col(table, col), "type": "Categorical", "howCreated": "User",
                          "filter": {"Version": 2, "From": [{"Name": "t", "Entity": table, "Type": 0}],
                                     "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": col}}],
@@ -3529,7 +3559,285 @@ def layout_flights(c):
     add("columnChart", (mw + gap, 392, sw, 316), "Month", wcanc, "Flights cancelled because of the weather", units=1)
 
 
+def only(cont, table, col, values, pid):
+    """Keep a heat map to the listed values of a column."""
+    cont["filterConfig"] = filter_config(table, col, values, pid, "only-" + cont["name"])
+    return cont
+
+
+NO_LABELS = {"labels": {"show": flag(False)}}
+FULL_AXIS = {"valueAxis": {"labelDisplayUnits": num(1)}}
+
+
+def layout_dogs(c):
+    """Licensed dogs (grouped rows with a count). Dims: borough, neighbourhood, breed, kind, sex, birth band, list. Pages: Park, Names, Breeds, Neighbourhoods, Ages."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    boro, hood, breed, kind, sex, band, listed = (c.d(i) for i in range(7))
+    n, names, breeds, cross, newest, named, sname, sbreed, known = (c.m(i) for i in range(9))
+    mw = round(CW * 0.6)
+    sw = CW - mw - gap
+    half = CW / 2 - gap / 2
+    born = lambda a, b: {**year_axis(a, b), **NO_LABELS}
+    pid, vis, nz = c.new_page("overview", c.title)
+    add = adder(c, pid, vis, nz)
+    kpi_row(c, pid, vis, nz, [n, newest, names, breeds, cross], h=88, spark=0, plain=[n, newest, names, breeds])
+    add("clusteredBarChart", (0, 164, sw, 544), "Name", named, "The most popular names", units=1)
+    add("clusteredBarChart", (sw + gap, 164, sw, 544), breed, known, "The most common breeds, crosses included", units=1)
+    add("clusteredBarChart", (2 * (sw + gap), 164, CW - 2 * (sw + gap), 300), boro, n, "Dogs by borough", units=1)
+    add("clusteredBarChart", (2 * (sw + gap), 476, CW - 2 * (sw + gap), 232), kind, n, "Pure or cross?", units=1)
+
+    pid, vis, nz = c.new_page("names", "Names")
+    add = adder(c, pid, vis, nz)
+    third = (CW - 2 * gap) / 3
+    vis.append(v_rank(pid, t, ["Name"], [named], named, f, "Females", *g(0, 64, third, 316), nz(), named, vfilter=(sex, ["Female"]), size=11))
+    vis.append(v_rank(pid, t, ["Name"], [named], named, f, "Males", *g(third + gap, 64, third, 316), nz(), named, vfilter=(sex, ["Male"]), size=11))
+    vis.append(only(v_heat(pid, t, "Name", boro, sname, f, "Share of the borough's dogs with the name", *g(2 * (third + gap), 64, third, 316), nz(), size=8, totals=False, fill=(10, 6, 62)), t, "Name",
+                    ["Bella", "Luna", "Max", "Charlie", "Coco", "Rocky", "Princess", "Milo", "Teddy", "Lucy"], pid))
+    add("lineChart", (0, 392, CW, 316), "Birth_year", sname, "Fashions: share of the dogs born that year with the name", series="Name", vfilter=("Name", ["Bella", "Luna", "Max", "Milo", "Princess", "Teddy", "Rocky"]), extra={**born(2004, 2024), "valueAxis": {"start": num(0), "end": num(0.016)}})
+
+    pid, vis, nz = c.new_page("breeds", "Breeds")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [breed], [known, sbreed, cross], known, f, "Breeds, crosses included", *g(0, 64, sw, 644), nz(), known, size=11))
+    fashion = ["French Bulldog", "Yorkshire Terrier", "Shih Tzu", "Goldendoodle", "Pit Bull", "Chihuahua", "Labrador Retriever"]
+    add("lineChart", (sw + gap, 64, mw, 330), "Birth_year", sbreed, "Fashions: share of the dogs born that year", series=breed, vfilter=(breed, fashion), extra={**born(2004, 2024), "valueAxis": {"start": num(0), "end": num(0.1)}})
+    vis.append(only(v_heat(pid, t, breed, boro, sbreed, f, "Share of the borough's dogs", *g(sw + gap, 406, mw, 302), nz(), size=10, totals=False, fill=(7, 6, 200)), t, breed, fashion, pid))
+
+    pid, vis, nz = c.new_page("places", "Neighbourhoods")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [hood, boro], [n, cross], n, f, "Dogs by neighbourhood", *g(0, 64, half, 644), nz(), n, size=11))
+    vis.append(only(v_heat(pid, t, hood, breed, sbreed, f, "Which breeds live where: share of the neighbourhood's dogs", *g(half + gap, 64, half, 644), nz(), size=10, totals=False, fill=(43, 5, 230)), t, breed,
+                    ["French Bulldog", "Yorkshire Terrier", "Shih Tzu", "Pit Bull", "Labrador Retriever"], pid))
+
+    pid, vis, nz = c.new_page("ages", "Ages")
+    add = adder(c, pid, vis, nz)
+    add("columnChart", (0, 64, mw, 316), "Birth_year", n, "Dogs by year of birth", series=sex, extra={**born(1998, 2025), **FULL_AXIS})
+    add("clusteredColumnChart", (mw + gap, 64, sw, 316), "First_year", n, "Year of the first licence in the data", units=1)
+    add("lineChart", (0, 392, half, 316), "Birth_year", cross, "Share of crossbreeds by year of birth", extra=year_axis(2000, 2024))
+    vis.append(v_heat(pid, t, band, boro, n, f, "Birth years by borough", *g(half + gap, 392, half, 316), nz(), size=10, totals=False, fill=(7, 6, 130)))
+
+
+def layout_strikes(c):
+    """Aircraft strikes with wildlife. Dims: airport, state, species, kind, size, phase, time of day, height, damage, calendar month; needs a date. Pages: Overview, Species, Airports, In flight, Damage."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    port, state, species, kind, size_, phase, tod, height, dam, cal = (c.d(i) for i in range(10))
+    n, dshare, cost, killed, nspecies, ident, damn, atport, inphase, inheight, intime, big = (c.m(i) for i in range(12))
+    mw = round(CW * 0.6)
+    sw = CW - mw - gap
+    half = CW / 2 - gap / 2
+    pid, vis, nz = c.new_page("overview", c.title)
+    add = adder(c, pid, vis, nz)
+    kpi_row(c, pid, vis, nz, [n, nspecies, dshare, cost, killed], h=88, spark=0, plain=[n, nspecies, cost, killed], prec=[dshare])
+    add("columnChart", (0, 164, mw, 290), "Year", n, "Reported strikes by year", series=kind, extra={**NO_LABELS, **FULL_AXIS, **year_axis(1990, 2026)})
+    add("clusteredBarChart", (mw + gap, 164, sw, 544), species, ident, "The animals hit most often", units=1)
+    add("clusteredColumnChart", (0, 466, 440, 242), cal, n, "Strikes by calendar month", units=1)
+    add("clusteredBarChart", (440 + gap, 466, mw - 440 - gap, 242), tod, intime, "Time of day, if known", sort=("c", tod, "Ascending"), units=1)
+
+    pid, vis, nz = c.new_page("species", "Species")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [species], [ident, damn, dshare, cost], dshare, f, "Species: how many, and how much harm", *g(0, 64, mw, 644), nz(), ident, size=11))
+    add("clusteredColumnChart", (mw + gap, 64, sw, 316), size_, dshare, "Share of strikes with damage, by the size of the animal")
+    add("clusteredBarChart", (mw + gap, 392, sw, 316), species, cost, "The most expensive species, million $", vfilter=(kind, ["Bird", "Mammal or other"]))
+
+    pid, vis, nz = c.new_page("airports", "Airports")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [port], [atport, dshare, cost], atport, f, "Airports by reported strikes", *g(0, 64, half, 644), nz(), atport, size=11))
+    vis.append(only(v_heat(pid, t, port, cal, atport, f, "When: strikes by calendar month", *g(half + gap, 64, half, 420), nz(), size=8, totals=False, fill=(10, 12, 190)), t, port, TOP_PORTS, pid))
+    add("clusteredBarChart", (half + gap, 496, half, 212), state, atport, "States with the most strikes at the named airports", units=1)
+
+    pid, vis, nz = c.new_page("flight", "In flight")
+    add = adder(c, pid, vis, nz)
+    add("clusteredBarChart", (0, 64, half, 316), phase, inphase, "Phase of the flight, if known", sort=("c", phase, "Ascending"), units=1)
+    add("clusteredBarChart", (half + gap, 64, half, 316), height, inheight, "Height above the ground, if known", sort=("c", height, "Ascending"), units=1)
+    add("clusteredColumnChart", (0, 392, half, 316), height, dshare, "Share of strikes with damage, by height")
+    vis.append(v_heat(pid, t, phase, tod, dshare, f, "Share with damage: phase by time of day", *g(half + gap, 392, half, 316), nz(), size=10, totals=False, fill=(8, 5, 200)))
+
+    pid, vis, nz = c.new_page("damage", "Damage")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, ["Costly_strike", species], [big, killed], big, f, "The most expensive strikes, million $ (adjusted for inflation)", *g(0, 64, mw, 644), nz(), big, size=10))
+    add("lineChart", (mw + gap, 64, sw, 316), "Year", dshare, "Share of strikes with damage, by year", extra=year_axis(1990, 2026))
+    add("clusteredColumnChart", (mw + gap, 392, sw, 316), "Year", cost, "Reported cost by year, million $", extra={**NO_LABELS, **year_axis(1990, 2026)})
+
+
+TOP_PORTS = ["Denver International", "Dallas/Fort Worth International", "Chicago O'Hare International", "John F Kennedy International", "Memphis International", "Sacramento International", "Salt Lake City International", "Orlando International", "La Guardia", "Kansas City International"]
+
+
+def layout_wars(c):
+    """Deaths in organised violence (events grouped by month, place and conflict). Dims: region, country, violence, conflict, decade, cell band; needs a date. Pages: Briefing, Map, Countries, Conflicts, Civilians."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    region, country, violence, conflict, decade, cell = (c.d(i) for i in range(6))
+    n, last, civ, countries, nconf, events, low, high, lat, lon, civshare, lastc = (c.m(i) for i in range(12))
+    mw = round(CW * 0.6)
+    sw = CW - mw - gap
+    half = CW / 2 - gap / 2
+    kinds = (violence, {"War with a state": "#8E2F23", "Attacks on civilians": "#C29A3A", "Between armed groups": "#5B6B4A"})
+    years = {**NO_LABELS, **FULL_AXIS, **year_axis(1989, 2025)}
+    pid, vis, nz = c.new_page("overview", c.title)
+    add = adder(c, pid, vis, nz)
+    kpi_row(c, pid, vis, nz, [n, last, events, countries, nconf], h=88, spark=0, plain=[n, last, events, countries, nconf])
+    add("columnChart", (0, 164, CW, 300), "Year", n, "Deaths by year and kind of violence", series=violence, colors=kinds, extra=years)
+    add("clusteredBarChart", (0, 476, sw, 232), region, n, "Deaths by region, 1989 to 2025", units=1)
+    add("lineChart", (sw + gap, 476, mw, 232), "Year", [low, n, high], "How sure is it? Low, best and high estimate", extra=years)
+
+    pid, vis, nz = c.new_page("map", "Map")
+    vis.append(v_gen(pid, "map", "scatterChart", t, {"Category": [("c", "Cell")], "X": [("m", lon)], "Y": [("m", lat)], "Series": [("c", cell)]}, f, "Where people died: every dot is two degrees of longitude by two of latitude", *g(0, 64, CW, 644), nz(), tip=c.tip,
+                     legend=True, no_labels=True, ranges=((-130, 155), (-40, 70)), colors=(cell, {"1 Under 100 deaths": "#CFC6A2", "2 100 to 999": "#D9A441", "3 1,000 to 9,999": "#C2603C", "4 10,000 and over": "#6E1410"})))
+
+    pid, vis, nz = c.new_page("countries", "Countries")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [country, region], [n, last, civshare], n, f, "Countries by deaths since 1989", *g(0, 64, mw, 644), nz(), n, size=11))
+    add("clusteredBarChart", (mw + gap, 64, sw, 316), country, last, "Deaths in 2025", units=1)
+    vis.append(v_heat(pid, t, region, decade, n, f, "Region by decade", *g(mw + gap, 392, sw, 316), nz(), size=11, totals=False, fill=(5, 4, 100)))
+
+    pid, vis, nz = c.new_page("conflicts", "Conflicts")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [conflict], [n, events, last], n, f, "The deadliest conflicts", *g(0, 64, half, 644), nz(), n, size=11))
+    add("lineChart", (half + gap, 64, half, 316), "Year", n, "Four wars, deaths by year", series=country, vfilter=(country, ["Ukraine", "Syria", "Ethiopia", "Sudan"]), extra=years)
+    add("columnChart", (half + gap, 392, half, 316), "Year", nconf, "Conflicts with at least one death, by year", series=violence, colors=kinds, extra={**NO_LABELS, **year_axis(1989, 2025)})
+
+    pid, vis, nz = c.new_page("civilians", "Civilians")
+    add = adder(c, pid, vis, nz)
+    add("columnChart", (0, 64, mw, 316), "Year", civ, "Civilians killed, by year", series=region, extra=years)
+    add("clusteredBarChart", (mw + gap, 64, sw, 644), country, civ, "Civilians killed, by country", units=1)
+    add("clusteredColumnChart", (0, 392, mw, 316), "Year", lastc, "Deaths in direct attacks on civilians, without Rwanda in 1994", extra=years)
+
+
+def layout_rescues(c):
+    """Fire brigade call-outs for animals. Dims: borough, animal group, rescue type, place, hour block, weekday, season, calendar month, cell band; needs a date. Pages: Station, Animals, Boroughs, Hours, Stories."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    boro, animal, kind, place, block, day, season, cal, cell = (c.d(i) for i in range(9))
+    n, y25, cats, cost, avg, east, north, top, hours, tall = (c.m(i) for i in range(10))
+    mw = round(CW * 0.6)
+    sw = CW - mw - gap
+    half = CW / 2 - gap / 2
+    pid, vis, nz = c.new_page("overview", c.title)
+    add = adder(c, pid, vis, nz)
+    kpi_row(c, pid, vis, nz, [n, y25, cats, avg, cost], h=88, spark=0, plain=[n, y25, avg], prec=[cost, cats])
+    add("columnChart", (0, 164, mw, 544), "Year", n, "Call-outs by year (2026 until October)", series=animal, extra={**NO_LABELS, **year_axis(2009, 2026)})
+    add("clusteredBarChart", (mw + gap, 164, sw, 290), animal, n, "Who needed help", units=1)
+    add("clusteredBarChart", (mw + gap, 466, sw, 242), kind, n, "What kind of rescue", units=1)
+
+    pid, vis, nz = c.new_page("animals", "Animals")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_heat(pid, t, animal, kind, n, f, "Animals and rescues", *g(0, 64, mw, 330), nz(), size=11, totals=False, fill=(9, 4, 200)))
+    add("clusteredBarChart", (mw + gap, 64, sw, 330), animal, avg, "Average notional cost, pounds", units=1)
+    add("lineChart", (0, 406, mw, 302), "Year", n, "Cats, birds, dogs and foxes by year", series=animal, vfilter=(animal, ["Cat", "Bird", "Dog", "Fox"]), extra={**NO_LABELS, **year_axis(2009, 2025)})
+    add("clusteredBarChart", (mw + gap, 406, sw, 302), place, n, "Where the animal was", units=1)
+
+    pid, vis, nz = c.new_page("boroughs", "Boroughs")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_gen(pid, "map", "scatterChart", t, {"Category": [("c", "Cell")], "X": [("m", east)], "Y": [("m", north)], "Series": [("c", cell)]}, f, "London drawn from its rescues: a dot for every square kilometre", *g(0, 64, mw, 644), nz(), tip=c.tip,
+                     legend=True, no_labels=True, ranges=((502, 562), (154, 202)), colors=(cell, {"1 One to four": "#F5C6BE", "2 Five to nine": "#EE8E80", "3 Ten to nineteen": "#D8434A", "4 Twenty and over": "#7A0F18"})))
+    add("clusteredBarChart", (mw + gap, 64, sw, 644), boro, n, "Call-outs by borough", units=1)
+
+    pid, vis, nz = c.new_page("hours", "Hours")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_heat(pid, t, day, block, n, f, "Day of the week by hour", *g(0, 64, mw, 316), nz(), size=12, totals=False, fill=(7, 7, 160)))
+    add("clusteredColumnChart", (mw + gap, 64, sw, 316), season, n, "By season", units=1)
+    add("clusteredColumnChart", (0, 392, half, 316), "Hour", n, "Calls by the hour of the day", extra=NO_LABELS)
+    add("lineChart", (half + gap, 392, half, 316), cal, n, "The year of the cat, the bird and the fox: calls by calendar month", series=animal, vfilter=(animal, ["Cat", "Bird", "Fox"]), extra=NO_LABELS)
+
+    pid, vis, nz = c.new_page("stories", "Stories")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, ["What_happened", "Animal", boro, "Year"], [top], top, f, "The most expensive call-outs in the words of the brigade", *g(0, 64, mw + 90, 644), nz(), top, size=10))
+    add("clusteredBarChart", (mw + 90 + gap, 64, sw - 90, 644), "Property", n, "The exact place", units=1)
+
+
+def layout_climbs(c):
+    """Climbers of the Himalaya (one row a climber and an expedition). Dims: peak, height class, season, nation, role, sex, age band, oxygen, death cause, death height, side, decade. Pages: Base camp, Peaks, Everest, Deaths, Climbers."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    peak, hclass, season, nation, role, sex, age, oxygen, cause, dheight, side, decade = (c.d(i) for i in range(12))
+    n, tops, success, deaths, drate, exped, peaks, women, oxshare, tall = (c.m(i) for i in range(10))
+    mw = round(CW * 0.6)
+    sw = CW - mw - gap
+    half = CW / 2 - gap / 2
+    y = "Climb_year"
+    ev = (peak, ["Everest"])
+    died = (cause, ["Altitude sickness", "Exhaustion", "Exposure and cold", "Fall", "Crevasse", "Icefall collapse", "Avalanche", "Falling rock or ice", "Disappearance", "Other illness", "Other", "Unknown"])
+    pid, vis, nz = c.new_page("overview", c.title)
+    add = adder(c, pid, vis, nz)
+    kpi_row(c, pid, vis, nz, [exped, n, tops, success, deaths], h=88, spark=0, plain=[exped, n, tops, deaths], prec=[success])
+    add("columnChart", (0, 164, mw, 290), y, tops, "Summits by year", series=role, extra={**NO_LABELS, **FULL_AXIS, **year_axis(1950, 2026)})
+    add("clusteredBarChart", (mw + gap, 164, sw, 544), peak, tops, "Peaks by number of summits", units=1)
+    add("lineChart", (0, 466, mw / 2 - gap / 2, 242), decade, success, "Share of climbers who reached the top")
+    add("lineChart", (mw / 2 + gap / 2, 466, mw / 2 - gap / 2, 242), decade, drate, "Death rate above base camp")
+
+    pid, vis, nz = c.new_page("peaks", "Peaks")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [peak], [tall, n, tops, success, deaths, drate], drate, f, "The peaks over 8,000 metres", *g(0, 64, CW, 330), nz(), tall, vfilter=(hclass, ["1 8,000 m and over"]), size=10))
+    vis.append(v_gen(pid, "risk", "scatterChart", t, {"Category": [("c", peak)], "X": [("m", success)], "Y": [("m", drate)], "Size": [("m", n)]}, f, "Success against danger, peaks over 8,000 metres", *g(0, 406, mw, 302), nz(), tip=c.tip, vfilter=(hclass, ["1 8,000 m and over"])))
+    vis.append(v_heat(pid, t, hclass, season, success, f, "Success by height and season", *g(mw + gap, 406, sw, 302), nz(), size=9, totals=False, fill=(4, 4, 150)))
+
+    pid, vis, nz = c.new_page("everest", "Everest")
+    add = adder(c, pid, vis, nz)
+    add("columnChart", (0, 64, mw, 330), y, tops, "Everest: summits by year and side", series=side, vfilter=ev, extra={**NO_LABELS, **year_axis(1980, 2026)})
+    add("clusteredColumnChart", (mw + gap, 64, sw, 330), y, deaths, "Everest: deaths by year", vfilter=ev, extra={**NO_LABELS, **year_axis(1980, 2026)})
+    add("columnChart", (0, 406, half, 302), decade, tops, "With or without bottled oxygen", series=oxygen, vfilter=ev, units=1)
+    add("clusteredBarChart", (half + gap, 406, half, 302), nation, tops, "Everest: summits by nation", vfilter=ev, units=1)
+
+    pid, vis, nz = c.new_page("deaths", "Deaths")
+    add = adder(c, pid, vis, nz)
+    add("clusteredBarChart", (0, 64, half, 330), cause, deaths, "Causes of death", vfilter=died, units=1)
+    vis.append(only(v_heat(pid, t, cause, dheight, deaths, f, "Cause and height", *g(half + gap, 64, half, 330), nz(), size=9, totals=False, fill=(12, 6, 130)), t, cause, died[1], pid))
+    add("columnChart", (0, 406, mw, 302), y, deaths, "Deaths by year", series=role, extra={**NO_LABELS, **year_axis(1950, 2026)})
+    add("clusteredBarChart", (mw + gap, 406, sw, 302), peak, deaths, "Peaks with the most deaths", units=1)
+
+    pid, vis, nz = c.new_page("climbers", "Climbers")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [nation], [n, tops, success, women, deaths], tops, f, "Nations", *g(0, 64, mw, 644), nz(), tops, size=11))
+    add("lineChart", (mw + gap, 64, sw, 206), decade, women, "Share of women")
+    add("clusteredColumnChart", (mw + gap, 282, sw, 206), age, success, "Success by age")
+    add("clusteredBarChart", (mw + gap, 500, sw, 208), nation, tops, "Winter summits by nation", vfilter=(season, ["4 Winter"]), units=1)
+
+
+def layout_trees(c):
+    """The trees of a city. Dims: tree, species, district, place, stage, height band, main tree of the cell. Pages: Boulevard, Species, Districts, Size, Giants."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    tree, species, district, place, stage, hband, main = (c.d(i) for i in range(7))
+    n, nspecies, plane, height, girth, remark, share, lat, lon, tallest, widest, named = (c.m(i) for i in range(12))
+    mw = round(CW * 0.6)
+    sw = CW - mw - gap
+    half = CW / 2 - gap / 2
+    tones = (main, {"Plane": "#4E8A4A", "Horse chestnut": "#8C4A3C", "Lime": "#C9A227", "Maple": "#D9772B", "Pagoda tree": "#3E8E9E", "Another tree": "#B9B3A0"})
+    pid, vis, nz = c.new_page("overview", c.title)
+    add = adder(c, pid, vis, nz)
+    kpi_row(c, pid, vis, nz, [n, nspecies, plane, height, girth], h=88, spark=0, plain=[n, nspecies], prec=[plane])
+    vis.append(v_gen(pid, "map", "scatterChart", t, {"Category": [("c", "Cell")], "X": [("m", lon)], "Y": [("m", lat)], "Series": [("c", main)]}, f, "Paris drawn from its trees: the most common tree of every block of 200 metres", *g(0, 164, mw + 110, 544), nz(), tip=c.tip,
+                     legend=True, no_labels=True, ranges=((2.215, 2.475), (48.805, 48.915)), colors=tones))
+    add("clusteredBarChart", (mw + 110 + gap, 164, sw - 110, 544), tree, named, "The most common trees", units=1)
+
+    pid, vis, nz = c.new_page("species", "Species")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [species, tree], [n, height, girth, tallest], n, f, "Species", *g(0, 64, mw, 644), nz(), n, size=11))
+    vis.append(v_treemap(pid, t, fld_col(t, tree), tree, n, f[n], "Trees by kind", *g(mw + gap, 64, sw, 316), nz(), tip=c.tip, units=1))
+    add("hundredPercentStackedBarChart", (mw + gap, 392, sw, 316), tree, n, "Young or old?", series=stage, vfilter=(tree, ["Plane", "Horse chestnut", "Lime", "Maple", "Pagoda tree", "Oak", "Hackberry", "Pine"]), extra=NO_LABELS)
+
+    pid, vis, nz = c.new_page("districts", "Districts")
+    add = adder(c, pid, vis, nz)
+    add("clusteredBarChart", (0, 64, sw, 644), district, n, "Trees by district", units=1)
+    vis.append(only(v_heat(pid, t, district, tree, share, f, "Share of the district's trees", *g(sw + gap, 64, mw, 644), nz(), size=11, totals=False, fill=(25, 6, 190)), t, tree, ["Plane", "Horse chestnut", "Lime", "Maple", "Pagoda tree", "Oak"], pid))
+
+    pid, vis, nz = c.new_page("size", "Size")
+    add = adder(c, pid, vis, nz)
+    add("clusteredColumnChart", (0, 64, half, 316), hband, n, "Trees by height", units=1)
+    add("clusteredBarChart", (half + gap, 64, half, 316), place, n, "Where they stand", units=1)
+    add("clusteredBarChart", (0, 392, half, 316), district, height, "Average height by district, metres")
+    vis.append(v_gen(pid, "sc", "scatterChart", t, {"Category": [("c", tree)], "X": [("m", girth)], "Y": [("m", height)], "Size": [("m", n)]}, f, "Girth (cm) against height (m)", *g(half + gap, 392, half, 316), nz(), tip=c.tip,
+                     vfilter=(tree, ["Plane", "Horse chestnut", "Lime", "Maple", "Pagoda tree", "Oak", "Hackberry", "Pine", "Ash", "Poplar", "Beech", "Birch", "Hornbeam", "Cherry and plum"])))
+
+    pid, vis, nz = c.new_page("giants", "Remarkable")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [species, tree, district, "Address"], [widest, tallest], widest, f, "The trees the city calls remarkable, by girth", *g(0, 64, mw + 110, 644), nz(), widest, vfilter=("Remarkable", ["Yes"]), size=10))
+    add("clusteredBarChart", (mw + 110 + gap, 64, sw - 110, 316), tree, remark, "Remarkable trees by kind", units=1)
+    add("clusteredBarChart", (mw + 110 + gap, 392, sw - 110, 316), district, remark, "Remarkable trees by district", units=1)
+
+
 LAYOUT_PAGES = {
+    "dogs": [("overview", "Park"), ("names", "Names"), ("breeds", "Breeds"), ("places", "Neighbourhoods"), ("ages", "Ages"), ("details", "Details"), ("about", "About")],
+    "strikes": [("overview", "Overview"), ("species", "Species"), ("airports", "Airports"), ("flight", "In flight"), ("damage", "Damage"), ("details", "Details"), ("about", "About")],
+    "wars": [("overview", "Briefing"), ("map", "Map"), ("countries", "Countries"), ("conflicts", "Conflicts"), ("civilians", "Civilians"), ("details", "Details"), ("about", "About")],
+    "rescues": [("overview", "Station"), ("animals", "Animals"), ("boroughs", "Boroughs"), ("hours", "Hours"), ("stories", "Stories"), ("details", "Details"), ("about", "About")],
+    "climbs": [("overview", "Base camp"), ("peaks", "Peaks"), ("everest", "Everest"), ("deaths", "Deaths"), ("climbers", "Climbers"), ("details", "Details"), ("about", "About")],
+    "trees": [("overview", "Boulevard"), ("species", "Species"), ("districts", "Districts"), ("size", "Size"), ("giants", "Remarkable"), ("details", "Details"), ("about", "About")],
     "top10": [("overview", "On now"), ("hits", "Hits"), ("world", "Countries"), ("language", "Languages"), ("poland", "Poland"), ("details", "Details"), ("about", "About")],
     "breaches": [("overview", "Case file"), ("leaks", "What leaks"), ("delay", "Delay"), ("passwords", "Passwords"), ("details", "Details"), ("about", "About")],
     "chess": [("overview", "Board"), ("nations", "Nations"), ("women", "Women"), ("ages", "Ages"), ("masters", "Masters"), ("details", "Details"), ("about", "About")],
@@ -3584,7 +3892,8 @@ LAYOUTS = {"pulse": layout_pulse, "flow": layout_flow, "lab": layout_lab, "board
            "world": layout_world, "holiday": layout_holiday, "bricks": layout_bricks,
            "sats": layout_sats, "roads": layout_roads, "fx": layout_fx,
            "congress": layout_congress, "storms": layout_storms, "league": layout_league, "planets": layout_planets, "wikitop": layout_wikitop, "nations": layout_nations, "prices": layout_prices, "estate": layout_estate, "plants": layout_plants, "refugees": layout_refugees, "recalls": layout_recalls, "harvest": layout_harvest, "meteorites": layout_meteorites, "cities": layout_cities,
-           "top10": layout_top10, "breaches": layout_breaches, "chess": layout_chess, "unesco": layout_unesco, "pump": layout_pump, "flights": layout_flights}
+           "top10": layout_top10, "breaches": layout_breaches, "chess": layout_chess, "unesco": layout_unesco, "pump": layout_pump, "flights": layout_flights,
+           "dogs": layout_dogs, "strikes": layout_strikes, "wars": layout_wars, "rescues": layout_rescues, "climbs": layout_climbs, "trees": layout_trees}
 
 
 def theme_json():
@@ -3620,7 +3929,7 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
     labels = {"overview": "Overview", "breakdown": "Breakdown", "compare": "Compare", "trends": "Trends", "matrix": "Matrix", "details": "Details", "about": "About"}
     if layout != "classic":
         keys, labels = [k for k, _ in LAYOUT_PAGES[layout]], dict(LAYOUT_PAGES[layout])
-        if layout in ("pulse", "mix", "macro", "climate", "cycle", "quake", "desk", "grid", "transit", "world", "holiday", "sats", "roads", "fx", "congress", "storms", "league", "wikitop", "nations", "prices", "estate", "refugees", "recalls", "harvest", "meteorites", "cities", "top10", "breaches", "unesco", "pump", "flights") and not date:
+        if layout in ("pulse", "mix", "macro", "climate", "cycle", "quake", "desk", "grid", "transit", "world", "holiday", "sats", "roads", "fx", "congress", "storms", "league", "wikitop", "nations", "prices", "estate", "refugees", "recalls", "harvest", "meteorites", "cities", "top10", "breaches", "unesco", "pump", "flights", "strikes", "wars", "rescues") and not date:
             sys.exit(f"the {layout} layout needs a date column")
     pid_of = {k: oid("page", k) for k in keys}
     tip_pid = oid("page", "tooltip")
@@ -3656,7 +3965,7 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
             for i, k in enumerate(keys):
                 active = k == key
                 low = t["h"] * 0.42 if STYLE.get("tab_low") else 0
-                colour = STYLE["nav_active_text"] if active else STYLE.get("nav_alt_text", STYLE["nav_text"]) if i % 2 else STYLE["nav_text"]
+                colour = STYLE["nav_active_text"] if active else STYLE["nav_texts"][i % len(STYLE["nav_texts"])] if STYLE.get("nav_texts") else STYLE.get("nav_alt_text", STYLE["nav_text"]) if i % 2 else STYLE["nav_text"]
                 vis += v_button(pid, f"nav-{k}", t["x"] + i * t["dx"], t["y"] + i * t["dy"] + low, t["w"], t["h"] - low, 10 + 2 * i, STYLE.get("tab_indent", "") + labels[k], ("page", pid_of[k]), fill=None,
                                 text_color=colour, bold=active or STYLE_NAME == "marquee", size=9 if t["w"] < 100 else 11)
         elif STYLE["nav"] in ("left", "right"):
@@ -4248,7 +4557,7 @@ def main():
     ap.add_argument("--style", choices=sorted(STYLES), default="clean",
                     help="look of the report: scene styles with drawn pages: marquee (cinema front), dossier (case file), gambit (chessboard), heritage (aqueduct), station (petrol station, see --board), departures (split-flap board); ember (night sky with a comet), warming (stripes of the years in the header, see --stripes), passport (dark green cover, cream cards, a red stamp box), label (white and black with heavy rules), field (wheat header with furrows), receipt (till roll, monospace, dashed rule), skyline (sky-blue header with buildings), voltage (near-black with a caution-tape strip), wiki (white, grey sidebar, blue links), sunrise (cream, orange header with dropdown filters), vintage (aged paper, ink icons, a lettered title, needs --assets), capitol (parchment, navy bar with stars), cyclone (deep sea blue, floating menu), pitch (mown stripes, yellow card), blueprint (drawing-board blue, orange menu), tarmac (a bar with a yellow centre line, road-sign tabs), bank (mint paper, green bars, gold, tabs at the bottom), atlas (UN blue, tabs on a rule), riviera (sand and teal with a filter panel), brick (yellow bar with studs), meadow (cream and forest green, pages in a pill), radar (green-black with a radar disc), loop (black bar with line-coloured bullets), helpdesk (navy web app with sidebar filters), orchid (dark indigo dashboard), lilac (light lavender dashboard), laurel (black and gold, serif title), solar (indigo with a sun and an orbit of pages), basalt (light with a slim numbered rail), frost (airy ice blue, centred title), pastel (pink and lavender, floating side card), newsprint (a front page in black and red), storm (slate with a numbered rail), terminal (amber on black), garage (cream with a bottom dock),  clean (light, left menu), midnight (dark blue, filters in the header), sunset (brown and orange, tabs on top), "
                          "violet (purple, left menu), neon (black with cyan, tabs at the bottom), paper (cream, serif headline), bordeaux (burgundy rail on the right)")
-    ap.add_argument("--layout", choices=["classic", "pulse", "flow", "lab", "board", "story", "mix", "atlas", "macro", "catalog", "climate", "pyramid", "bump", "people", "cycle", "quake", "desk", "market", "grid", "nutri", "orbits", "transit", "world", "holiday", "bricks", "sats", "roads", "fx", "congress", "storms", "league", "planets", "wikitop", "nations", "prices", "estate", "plants", "refugees", "recalls", "harvest", "meteorites", "cities", "top10", "breaches", "chess", "unesco", "pump", "flights"], default="classic",
+    ap.add_argument("--layout", choices=["classic", "pulse", "flow", "lab", "board", "story", "mix", "atlas", "macro", "catalog", "climate", "pyramid", "bump", "people", "cycle", "quake", "desk", "market", "grid", "nutri", "orbits", "transit", "world", "holiday", "bricks", "sats", "roads", "fx", "congress", "storms", "league", "planets", "wikitop", "nations", "prices", "estate", "plants", "refugees", "recalls", "harvest", "meteorites", "cities", "top10", "breaches", "chess", "unesco", "pump", "flights", "dogs", "strikes", "wars", "rescues", "climbs", "trees"], default="classic",
                     help="which pages and charts: classic (bars, donut, scatter, matrices), pulse (time series: combo, heat map, stacked area, gauge), "
                          "flow (categories: funnel, ribbon, waterfall, 100%% stacked), lab (numeric columns: gauge, small multiples, scatter by group), "
                          "board (a ranked table with data bars, actual against target), story (insight cards beside the charts), mix (stacked columns and bars, air-quality bands), "
