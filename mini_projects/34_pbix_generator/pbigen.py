@@ -520,6 +520,37 @@ STYLES = {
                     EDGE="#DCD6CB", nav_text="#E6EBF2", nav_active_text="#FFFFFF", radius=6, border=1, dark=False, title_card=False, top_slicers=False,
                     callout="TEAL", heat=("#2F6DB5", "#F7F7F7", "#C0392B"), heat_text="ink", donut_bottom=True,
                     series=["#C0392B", "#2E6DA4", "#E67E22", "#16A085", "#8E44AD", "#7F8C8D", "#D4AC0D", "#1F618D"]),
+    # scene styles: the header, the tabs and the page are one drawn picture (pbiart_scenes.py), tabs = where the page buttons sit on the 1280 x 720 grid
+    # a cinema front: a light box with letters and glowing bulbs, the pages as tickets, gold and red on a dark curtain (films and series)
+    "marquee": dict(nav="scene", scene="marquee", tabs=dict(x=682, y=30, w=80, h=36, dx=84.5, dy=0), top=108, NAVY="#0E0507", TEAL="#FFC94D", ACCENT="#E5484D", INK="#FBEDE3", MUTED="#CDA79F", BG="#16080B", CARD="#241014",
+                    EDGE="#4A1F26", nav_text="#4A1F26", nav_active_text="#1A0B0D", radius=6, border=1, dark=True, title_card=False, top_slicers=False,
+                    callout="TEAL", heat=("#241014", "#6B1A22", "#A8232C"), heat_text="ink", donut_bottom=True,
+                    series=["#FFC94D", "#E5484D", "#35B6B0", "#B794F6", "#6CB6FF", "#F08A4B", "#F78FB3", "#B8A6A0"]),
+    # a case file: a manila folder on a dark desk, typewriter letters, redacted lines and a red stamp (data breaches)
+    "dossier": dict(nav="scene", scene="dossier", tabs=dict(x=24, y=64, w=136, h=30, dx=158, dy=0), top=106, font="Courier New", NAVY="#2A221D", TEAL="#A61B1B", ACCENT="#2B2620", INK="#1D1A16", MUTED="#6B5F4A", BG="#D9C28D",
+                    CARD="#FBF7EA", EDGE="#B99F68", nav_text="#241C12", nav_active_text="#A61B1B", radius=0, border=1, dark=False, title_card=False, top_slicers=False,
+                    callout="TEAL", heat=("#FBF7EA", "#F0C2B4", "#DB6F62"), heat_text="ink", donut_bottom=True,
+                    series=["#A61B1B", "#2B2620", "#B8860B", "#2F5D8A", "#6B7A3A", "#8B5E3C", "#8E8778", "#6E3B5E"]),
+    # a chessboard: the pages are the squares of the first file with a piece on each, ivory cards on an ebony page (chess)
+    "gambit": dict(nav="scene", scene="gambit", scene_left=100, tabs=dict(x=4, y=0, w=92, h=100, dx=0, dy=103), tab_low=True, top=70, font="Georgia", NAVY="#17161A", TEAL="#7A4A1E", ACCENT="#C0392B", INK="#241A12", MUTED="#75654F", BG="#2B2A2F",
+                   CARD="#F7F0E0", EDGE="#D8C6A2", nav_text="#2A1A10", nav_alt_text="#FFF8E8", nav_active_text="#FFFFFF", radius=2, border=1, dark=False, title_card=False, top_slicers=False,
+                   callout="TEAL", heat=("#F7F0E0", "#E2C391", "#C08A4C"), heat_text="ink", donut_bottom=True,
+                   series=["#7A4A1E", "#2B2A2F", "#C0392B", "#3F7D5A", "#C9982E", "#3B6EA5", "#9A8F7D", "#7B4B8A"]),
+    # an aqueduct at dusk: every arch is a page and the open one is lit, cobalt and terracotta on a pale page (world heritage)
+    "heritage": dict(nav="scene", scene="heritage", tabs=dict(x=12, y=66, w=158.8, h=40, dx=182.86, dy=0), tab_low=True, top=124, NAVY="#173F73", TEAL="#C4562E", ACCENT="#1F4E8C", INK="#1B2A3A", MUTED="#5F7184", BG="#EAF0F5", CARD="#FFFFFF",
+                     EDGE="#CBD8E4", nav_text="#FFFFFF", nav_active_text="#8A3517", radius=10, border=1, dark=False, title_card=False, top_slicers=False,
+                     callout="TEAL", heat=("#FFFFFF", "#BDD3EA", "#77A6D9"), heat_text="ink", donut_bottom=True,
+                     series=["#C4562E", "#1F4E8C", "#E0A030", "#3E8E7E", "#8C6BB1", "#6C8FB3", "#A0522D", "#8795A3"]),
+    # a petrol station: a price totem on the left with lit digits from the data (--board) and the pages under them, an orange canopy (fuel prices)
+    "station": dict(nav="scene", scene="station", scene_left=160, tabs=dict(x=10, y=290, w=140, h=36, dx=0, dy=42), top=74, NAVY="#0B2E3F", TEAL="#E86A0C", ACCENT="#0B6E99", INK="#17262F", MUTED="#5E6E78", BG="#E9EDF0", CARD="#FFFFFF",
+                    EDGE="#D3DBE0", nav_text="#D7E3EA", nav_active_text="#FFFFFF", radius=8, border=1, dark=False, title_card=False, top_slicers=False,
+                    callout="ACCENT", heat=("#F4F8FA", "#FBD2A8", "#F2924A"), heat_text="ink", donut_bottom=True,
+                    series=["#E86A0C", "#0B6E99", "#5FAE57", "#8C6BB1", "#D7263D", "#C9A227", "#43B0C6", "#7E8B94"]),
+    # an airport: the title on a split-flap board, the pages as yellow gate signs (flights)
+    "departures": dict(nav="scene", scene="departures", tabs=dict(x=16, y=66, w=170, h=34, dx=179.6, dy=0), tab_indent="     ", top=118, NAVY="#14181C", TEAL="#0A6EBD", ACCENT="#E8590C", INK="#1B232B", MUTED="#5C6873", BG="#DEE4E9", CARD="#FFFFFF",
+                       EDGE="#C6CFD7", nav_text="#F4F6F7", nav_active_text="#14181C", radius=4, border=1, dark=False, title_card=False, top_slicers=False,
+                       callout="INK", heat=("#FFFFFF", "#FBD9A6", "#EF8A4A"), heat_text="ink", donut_bottom=True,
+                       series=["#0A6EBD", "#E8590C", "#FFC400", "#5B7083", "#2A9D8F", "#9B5DE5", "#D7263D", "#8FB8DE"]),
     # warm white with a burgundy rail on the right-hand side
     "bordeaux": dict(nav="right", nav_w=180, NAVY="#4A1424", TEAL="#8C2740", ACCENT="#C9A227", INK="#2B1A1F", MUTED="#7A6168", BG="#F6F1EE", CARD="#FFFFFF",
                      EDGE="#E6D9D4", nav_text="#E8CDD3", nav_active_text="#4A1424", radius=10, border=1, dark=False, title_card=False, top_slicers=False,
@@ -560,6 +591,9 @@ def apply_style(name):
     STYLE.setdefault("top", 64), STYLE.setdefault("bottom", 708), STYLE.setdefault("font", "Segoe UI"), STYLE.setdefault("side", STYLE["NAVY"])
     CX = NAV_W + 28 if STYLE["nav"] == "float" else NAV_W + 16 if STYLE["nav"] in ("left", "split", "rail", "mini", "app", "dash") else 16
     CW = {"left": 1280 - CX - 24, "right": 1280 - NAV_W - 32, "split": 1280 - CX - 16, "rail": 1280 - CX - 16, "float": 1280 - CX - 16, "mini": 1280 - CX - 16, "app": 1280 - CX - 12, "dash": 1280 - CX - 16, "art": 1280 - CX - 150}.get(STYLE["nav"], 1280 - 32)
+    if STYLE.get("scene_left"):              # a scene with its tabs in a column on the left
+        CX = STYLE["scene_left"] + 14
+        CW = 1280 - CX - 14
 
 
 def lit(v):
@@ -625,11 +659,35 @@ def chart_objects(kind):
     return {}
 
 
+def mix(a, b, t):
+    """The colour that is `t` of the way from a to b."""
+    return "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02X}" for i in (1, 3, 5))
+
+
+def card_text():
+    """The caption of a card in the muted colour of the style, and no outline of its own (scene styles)."""
+    one = {"selector": {"id": "default"}}
+    return {"label": [{"properties": {"fontColor": solid(MUTED)}, **one}], "outline": [{"properties": {"show": flag(False)}, **one}]} if STYLE.get("scene") else {}
+
+
+def fill_widths(table, names, measures, w, size):
+    """Column widths that fill a table of width w (grid units): number columns by the length of their heading, the other text columns by a guess, the first column takes what is left."""
+    guess = {"Year": 60, "Age": 60, "Kind": 90, "Date": 120, "Breach_date": 125, "Added": 110, "Danger_since": 120, "Federation": 190, "Region": 235, "Source_kind": 235}
+    px = {m: min(max(len(m) * size * 0.78 + 26, 90), 190) for m in measures}
+    px.update({n: guess.get(n, 150) for n in names[1:]})
+    room = w * K - 46
+    if sum(px.values()) > room - 110:            # too many columns: narrow them all, so that the table does not scroll sideways
+        px = {n: v * (room - 110) / sum(px.values()) for n, v in px.items()}
+    px[names[0]] = room - sum(px.values())
+    return [{"properties": {"value": num(round(v))}, "selector": {"metadata": f"{table}.{n}"}} for n, v in px.items()]
+
+
 def grid_objects(size=None):
     """Colours for tables and matrices (on a dark card the default white cells would be wrong); `size` is an optional font size in points."""
-    head = {"fontColor": solid(INK), "backColor": solid(NAVY if STYLE["dark"] else "#EEF2F7"), **({"fontSize": num(size)} if size else {})}
+    scene = STYLE.get("scene") and not STYLE["dark"]
+    head = {"fontColor": solid(INK), "backColor": solid(NAVY if STYLE["dark"] else mix(CARD, EDGE, 0.45) if scene else "#EEF2F7"), **({"fontSize": num(size)} if size else {})}
     body = {"fontColor": solid(INK), "backColor": solid(CARD), "fontColorPrimary": solid(INK), "backColorPrimary": solid(CARD),
-            "fontColorSecondary": solid(INK), "backColorSecondary": solid(BG if STYLE["dark"] else "#F8FAFC"), **({"fontSize": num(size)} if size else {})}
+            "fontColorSecondary": solid(INK), "backColorSecondary": solid(BG if STYLE["dark"] else mix(CARD, EDGE, 0.14) if scene else "#F8FAFC"), **({"fontSize": num(size)} if size else {})}
     return {"columnHeaders": [{"properties": head}], "rowHeaders": [{"properties": {**head, "backColor": solid(CARD)}}], "values": [{"properties": body}],
             "grid": [{"properties": {"gridVertical": flag(False), "gridHorizontalColor": solid(EDGE), "outlineColor": solid(EDGE)}}]}
 
@@ -725,6 +783,8 @@ def v_card(page, table, measure, fmt, x, y, w, h, z, plain=False, prec=False):
          "visualContainerObjects": card_objects(), "drillFilterOtherVisuals": True}
     if plain or prec:                           # no automatic thousands or millions (10,319 and not 10 tys.), or one decimal (3.3 billion and not 3 billion)
         v["objects"] = {"value": [{"properties": {**({"labelDisplayUnits": num(1)} if plain else {}), **({"labelPrecision": num(1)} if prec else {})}}]}
+    if STYLE.get("scene"):
+        v.setdefault("objects", {}).update(card_text())
     return container(page, "card-" + measure, x, y, w, h, z, v)
 
 
@@ -931,7 +991,7 @@ def v_gen(page, key, kind, table, roles, fmts, title, x, y, w, h, z, tip=None, s
     return cont
 
 
-def v_heat(page, table, rows_col, cols_col, measure, fmts, title, x, y, w, h, z, color_measure=None, size=12, totals=True):
+def v_heat(page, table, rows_col, cols_col, measure, fmts, title, x, y, w, h, z, color_measure=None, size=12, totals=True, fill=None):
     """A matrix whose cells are shaded by the measure (a heat map); the three colours come from the style."""
     lo, mid, hi = STYLE["heat"]
 
@@ -948,7 +1008,12 @@ def v_heat(page, table, rows_col, cols_col, measure, fmts, title, x, y, w, h, z,
                               "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": f"{table}.{measure}"}})
     if not totals:
         objects["subTotals"] = [{"properties": {"rowSubtotals": flag(False), "columnSubtotals": flag(False)}}]
-    state = {"Rows": {"projections": [proj(fld_col(table, rows_col), table, rows_col, active=True)]},
+    if fill:                                 # (rows, columns, width of the row headings): stretch the cells over the card
+        nr, nc, first = fill
+        objects["columnWidth"] = [{"properties": {"value": num(first)}, "selector": {"metadata": f"{table}.{rows_col}"}},
+                                  {"properties": {"value": num(int((w * K - 44 - first) / nc))}, "selector": {"metadata": f"{table}.{measure}"}}]
+        objects["grid"][0]["properties"]["rowPadding"] = num(max(0, min(16, int(((h * K - 100) / (nr + 1) - size * 1.95) / 2))))
+    state = {"Rows": {"projections": [{**proj(fld_col(table, rows_col), table, rows_col, active=True), **({"displayName": lab(rows_col).capitalize()} if "_" in rows_col else {})}]},
              "Columns": {"projections": [proj(fld_col(table, cols_col), table, cols_col, active=True)]},
              "Values": {"projections": [proj(fld_meas(table, measure), table, measure, fmts[measure])]}}
     v = {"visualType": "pivotTable", "query": {"queryState": state}, "objects": objects, "visualContainerObjects": card_objects(title), "drillFilterOtherVisuals": True}
@@ -1130,10 +1195,12 @@ def v_insight(page, key, big, text, x, y, w, h, z):
 
 def v_rank(page, table, cols, measures, bar, fmts, title, x, y, w, h, z, sort_by, vfilter=None, direction="Descending", size=13, first_width=None):
     """A ranked table: sorted by a measure, with data bars on one measure column."""
-    projections = [proj(fld_col(table, cc), table, cc) for cc in cols] + [proj(fld_meas(table, m), table, m, fmts[m]) for m in measures]
+    projections = [{**proj(fld_col(table, cc), table, cc), **({"displayName": lab(cc).capitalize()} if "_" in cc else {})} for cc in cols] + [proj(fld_meas(table, m), table, m, fmts[m]) for m in measures]
     objs = grid_objects(size)
     if first_width:                              # a narrower first column, so that the number columns stay in view
         objs["columnWidth"] = [{"properties": {"value": num(first_width)}, "selector": {"metadata": f"{table}.{cols[0]}"}}]
+    if STYLE.get("scene"):
+        objs["columnWidth"] = fill_widths(table, cols, measures, w, size)
     objs["total"] = [{"properties": {"totals": flag(False)}}]
     lo, mid, hi = STYLE["heat"]
     shade = {"solid": {"color": {"expr": {"FillRule": {"Input": fld_meas(table, bar), "FillRule": {"linearGradient3": {
@@ -3173,7 +3240,302 @@ def layout_cities(c):
     vis.append(v_gen(pid, "temp", "clusteredColumnChart", t, {"Category": [("c", city)], "Y": [("m", temp)]}, f, f"{temp} by {lab(city)}, all years", *g(mw + gap, 406, sw, 302), nz(), tip=tip, sort=("m", temp, "Descending")))
 
 
+# ---- round 16: the layouts of the scene styles
+def adder(c, pid, vis, nz):
+    """A short way to add a chart: add(kind, (x, y, w, h), category, measure or list, title, series=, sort=, ...); bars are sorted by the measure, the rest by the category."""
+    def add(kind, pos, cat, meas, title, series=None, sort=None, y2=None, **kw):
+        ms = [meas] if isinstance(meas, str) else list(meas)
+        roles = {"Category": [("c", cat)], "Y": [("m", m) for m in ms]}
+        if series:
+            roles["Series"] = [("c", series)]
+        if y2:
+            roles["Y2"] = [("m", y2)]
+        kw.setdefault("legend", bool(series) or len(ms) > 1 or bool(y2))
+        sort = sort or (("m", ms[0], "Descending") if "Bar" in kind or kind in ("barChart", "donutChart") else ("c", cat, "Ascending"))
+        vis.append(v_gen(pid, f"{len(vis)}-{cat}", kind, c.table, roles, c.fmts, title, *c.g(*pos), nz(), tip=c.tip, sort=sort, **kw))
+        return vis[-1]
+    return add
+
+
+def year_axis(a, b):
+    return {"categoryAxis": {"axisType": tx("Scalar"), "start": num(a), "end": num(b)}}
+
+
+def layout_top10(c):
+    """Weekly top 10 lists of a streaming service (country lists and a global list with hours). Dims: kind, country, region, language, reach band. Pages: Now showing, Big hits, Countries, Languages, Poland."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    kind, country, region, lang, reach = (c.d(i) for i in range(5))
+    hours, titles, countries, entries, no1, nonen, views, onec, gweeks, hours_m, perweek = (c.m(i) for i in range(11))
+    mw = round(CW * 0.6)
+    sw = CW - mw - gap
+    lists = ("Scope", ["Country lists"])
+    pid, vis, nz = c.new_page("overview", c.title)
+    add = adder(c, pid, vis, nz)
+    kpi_row(c, pid, vis, nz, [hours, titles, countries, perweek, nonen], h=92, spark=0, plain=[titles, countries, perweek], prec=[hours, nonen])
+    add("stackedAreaChart", (0, 168, CW, 236), "Month", hours_m, "Hours viewed on the global top 10 lists, million a month", series=kind, extra={"valueAxis": {"labelDisplayUnits": num(1)}})
+    vis.append(v_rank(pid, t, ["Title"], [hours_m, gweeks, countries, no1], hours_m, f, "The most watched titles, all seasons together", *g(0, 416, mw, 292), nz(), hours_m, size=11, first_width=230))
+    add("clusteredBarChart", (mw + gap, 416, sw, 292), region, titles, "Different titles in the top 10, by region", vfilter=lists, units=1)
+
+    pid, vis, nz = c.new_page("hits", "Big hits")
+    half = (CW - gap) / 2
+    vis.append(v_rank(pid, t, ["Title"], [views, hours_m, gweeks], views, f, "Films by views (counted since June 2023)", *g(0, 64, half, 330), nz(), views, vfilter=(kind, ["Films"]), size=11, first_width=250))
+    vis.append(v_rank(pid, t, ["Title"], [hours_m, views, gweeks], hours_m, f, "Series by hours viewed", *g(half + gap, 64, half, 330), nz(), hours_m, vfilter=(kind, ["Series"]), size=11, first_width=250))
+    vis.append(v_gen(pid, "reach", "scatterChart", t, {"Category": [("c", "Title")], "X": [("m", entries)], "Y": [("m", hours_m)], "Series": [("c", kind)]}, f, "Titles that charted in over 60 countries: country-weeks against hours",
+                     *g(0, 406, mw, 302), nz(), tip=c.tip, legend=True, vfilter=(reach, ["5 61 to 94 countries"]), extra={"valueAxis": {"labelDisplayUnits": num(1)}, "categoryAxis": {"labelDisplayUnits": num(1)}, "categoryLabels": {"show": flag(False)}}))
+    vis.append(v_rank(pid, t, ["Title", kind], [no1, countries], no1, f, "Most country-weeks at number 1", *g(mw + gap, 406, sw, 302), nz(), no1, size=11, first_width=190))
+
+    pid, vis, nz = c.new_page("world", "Countries")
+    add = adder(c, pid, vis, nz)
+    third = (CW - 2 * gap) / 3
+    add("clusteredBarChart", (0, 64, third, 644), country, titles, "Different titles in the top 10", vfilter=lists, units=1)
+    add("clusteredBarChart", (third + gap, 64, third, 644), country, onec, "Share of titles that charted nowhere else", vfilter=lists)
+    add("clusteredColumnChart", (2 * (third + gap), 64, third, 316), reach, titles, "Titles by how many countries they reached", vfilter=lists, units=1)
+    add("lineChart", (2 * (third + gap), 392, third, 316), "Year", onec, "Share of one-country titles, by year and region", series=region, vfilter=lists)
+
+    pid, vis, nz = c.new_page("language", "Languages")
+    add = adder(c, pid, vis, nz)
+    glob = ("Scope", ["Global list"])
+    add("lineChart", (0, 64, mw, 310), "Month", nonen, "Share of hours that went to titles not in English", series=kind, vfilter=glob)
+    add("clusteredColumnChart", (mw + gap, 64, sw, 310), "Year", nonen, "The same share by year")
+    vis.append(v_rank(pid, t, ["Title", kind], [hours_m, gweeks], hours_m, f, "The biggest titles not in English", *g(0, 386, mw, 322), nz(), hours_m, vfilter=(lang, ["Not in English"]), size=11, first_width=230))
+    add("hundredPercentStackedBarChart", (mw + gap, 386, sw, 322), kind, hours_m, "Hours by language", series=lang, vfilter=glob)
+
+    pid, vis, nz = c.new_page("poland", "Poland")
+    add = adder(c, pid, vis, nz)
+    pl = (country, ["Poland"])
+    vis.append(v_rank(pid, t, ["Title"], [entries, no1], entries, f, "Series with the most weeks in Poland's top 10", *g(0, 64, half, 330), nz(), entries, vfilter=pl, size=11, first_width=300))
+    extra_filter(vis[-1], t, kind, ["Series"], pid, "pls")
+    vis.append(v_rank(pid, t, ["Title"], [entries, no1], entries, f, "Films with the most weeks in Poland's top 10", *g(half + gap, 64, half, 330), nz(), entries, vfilter=pl, size=11, first_width=300))
+    extra_filter(vis[-1], t, kind, ["Films"], pid, "plf")
+    vis.append(v_rank(pid, t, ["Title", kind], [entries], entries, f, "Only in Poland: titles that charted in no other country", *g(0, 406, half, 302), nz(), entries, vfilter=pl, size=11, first_width=300))
+    extra_filter(vis[-1], t, reach, ["1 One country"], pid, "plo")
+    add("clusteredColumnChart", (half + gap, 406, half, 302), "Year", titles, "Different titles in Poland's top 10 (2021 from July)", series=kind, vfilter=pl)
+
+
+def layout_breaches(c):
+    """Data breaches (one row a breach and a kind of data). Dims: class group, data class, source kind, size band, delay band, passwords leaked, year added; the date is the date of the breach. Pages: Case file, What leaks, Delay, Passwords."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    group, cls, source, size_, delay, pw, added = (c.d(i) for i in range(7))
+    n, acc, largest, pwshare, mdelay, accm, share, kinds = (c.m(i) for i in range(8))
+    mw = round(CW * 0.58)
+    sw = CW - mw - gap
+    pid, vis, nz = c.new_page("overview", c.title)
+    add = adder(c, pid, vis, nz)
+    kpi_row(c, pid, vis, nz, [n, acc, pwshare, mdelay, kinds], h=88, spark=0, plain=[n, mdelay], prec=[acc, kinds])
+    vis.append(v_rank(pid, t, ["Breach", source, "Year"], [accm], accm, f, "The largest files", *g(0, 164, mw, 544), nz(), accm, size=11, first_width=290))
+    add("clusteredColumnChart", (mw + gap, 164, sw, 266), "Year", n, "Breaches by the year they happened")
+    add("clusteredColumnChart", (mw + gap, 442, sw, 266), "Year", acc, "Accounts by the year they leaked, billion")
+
+    pid, vis, nz = c.new_page("leaks", "What leaks")
+    add = adder(c, pid, vis, nz)
+    add("clusteredBarChart", (0, 64, sw, 644), cls, share, "How often each kind of data is in a breach")
+    vis.append(v_treemap(pid, t, fld_col(t, group), group, n, f[n], "Breaches that hold each group of data", *g(sw + gap, 64, mw, 290), nz(), tip=c.tip, units=1))
+    vis.append(v_heat(pid, t, group, added, share, f, "Share of the breaches added that year that hold the group", *g(sw + gap, 366, mw, 342), nz(), size=9, totals=False, fill=(9, 14, 190)))
+
+    pid, vis, nz = c.new_page("delay", "Delay")
+    add = adder(c, pid, vis, nz)
+    add("clusteredColumnChart", (0, 64, mw, 310), delay, n, "Time from the breach to its entry in the database")
+    add("clusteredColumnChart", (mw + gap, 64, sw, 310), added, mdelay, "Median days, by the year the breach was added")
+    vis.append(v_rank(pid, t, ["Breach", "Added"], [mdelay], mdelay, f, "The longest hidden", *g(mw + gap, 386, sw, 322), nz(), mdelay, size=10, first_width=230))
+    vis.append(v_heat(pid, t, size_, delay, n, f, "Breaches by size and delay", *g(0, 386, mw, 322), nz(), size=10, totals=False, fill=(5, 6, 260)))
+
+    pid, vis, nz = c.new_page("passwords", "Passwords")
+    add = adder(c, pid, vis, nz)
+    add("lineChart", (0, 64, mw, 310), added, pwshare, "Share of breaches with passwords, by the year added")
+    add("clusteredBarChart", (mw + gap, 64, sw, 310), size_, pwshare, "The same share by the size of the breach", sort=("c", size_, "Ascending"))
+    vis.append(v_rank(pid, t, ["Breach", source], [accm], accm, f, "The largest breaches with passwords", *g(0, 386, mw, 322), nz(), accm, vfilter=(pw, ["Yes"]), size=11, first_width=290))
+    add("clusteredBarChart", (mw + gap, 386, sw, 322), source, n, "Breaches by source", units=1)
+
+
+def layout_chess(c):
+    """Rated chess players (named rows for the strongest, grouped rows for the rest). Dims: continent, federation, sex, title, age band, rating band, status. Pages: Board, Nations, Women, Ages, Masters."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    cont, fed, sex, title, age, band, status = (c.d(i) for i in range(7))
+    n, avg, gms, women, active, top, top10, titled, avgage, under20 = (c.m(i) for i in range(10))
+    mw = round(CW * 0.6)
+    sw = CW - mw - gap
+    sexes = (sex, {"Men and boys": TEAL, "Women and girls": ACCENT})
+    pid, vis, nz = c.new_page("overview", c.title)
+    add = adder(c, pid, vis, nz)
+    kpi_row(c, pid, vis, nz, [n, avg, gms, women, under20], h=92, spark=0, plain=[n, avg, gms], prec=[women, under20])
+    add("columnChart", (0, 168, mw, 300), band, n, "Players by rating (every column is 100 points)", series=sex, colors=sexes, extra={"labels": {"show": flag(False)}})
+    add("clusteredBarChart", (mw + gap, 168, sw, 540), fed, n, "Players by federation", units=1)
+    vis.append(v_treemap(pid, t, fld_col(t, cont), cont, n, f[n], "Players by continent", *g(0, 480, mw / 2 - gap / 2, 228), nz(), tip=c.tip, units=1))
+    add("clusteredColumnChart", (mw / 2 + gap / 2, 480, mw / 2 - gap / 2, 228), status, n, "Active and inactive players", units=1)
+
+    pid, vis, nz = c.new_page("nations", "Nations")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [fed], [n, avg, gms, top10, under20], top10, f, "Federations by the average of their ten best active players", *g(0, 64, mw, 644), nz(), top10, size=11, first_width=130))
+    vis.append(v_gen(pid, "sc", "scatterChart", t, {"Category": [("c", fed)], "X": [("m", n)], "Y": [("m", top10)], "Series": [("c", cont)]}, f, "Many players or strong players?", *g(mw + gap, 64, sw, 330), nz(), tip=c.tip, legend=True,
+                     extra={"categoryAxis": {"labelDisplayUnits": num(1)}, "valueAxis": {"labelDisplayUnits": num(1)}, "categoryLabels": {"show": flag(False)}}))
+    add("clusteredBarChart", (mw + gap, 406, sw, 302), fed, gms, "Grandmasters by federation")
+
+    pid, vis, nz = c.new_page("women", "Women")
+    add = adder(c, pid, vis, nz)
+    add("clusteredColumnChart", (0, 64, mw, 316), age, women, "Share of women and girls, by age")
+    add("clusteredBarChart", (mw + gap, 64, sw, 316), title, women, "Share of women among the open titles", sort=("c", title, "Ascending"),
+        vfilter=(title, ["1 Grandmaster (GM)", "2 International master (IM)", "3 FIDE master (FM)", "4 Candidate master (CM)"]))
+    vis.append(v_rank(pid, t, [fed], [n, women], women, f, "The largest federations and their share of women", *g(0, 392, sw, 316), nz(), n, size=11, first_width=190))
+    add("lineChart", (sw + gap, 392, mw, 316), "Age", avg, "Average rating by age", series=sex, colors=sexes, extra={**year_axis(6, 90), "valueAxis": {"labelDisplayUnits": num(1)}})
+
+    pid, vis, nz = c.new_page("ages", "Ages")
+    add = adder(c, pid, vis, nz)
+    add("areaChart", (0, 64, mw, 310), "Age", n, "Players by age", extra={**year_axis(4, 95), "valueAxis": {"labelDisplayUnits": num(1)}})
+    add("clusteredColumnChart", (mw + gap, 64, sw, 310), cont, under20, "Share of players under 20", sort=("m", under20, "Descending"))
+    vis.append(v_heat(pid, t, age, band, n, f, "Players by age and rating", *g(0, 386, CW, 322), nz(), size=10, totals=False, fill=(10, 15, 150)))
+
+    pid, vis, nz = c.new_page("masters", "Masters")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, ["Player", fed, "Age"], [top], top, f, "The strongest active players", *g(0, 64, mw, 644), nz(), top, vfilter=(status, ["Active"]), size=12, first_width=240))
+    add("clusteredBarChart", (mw + gap, 64, sw, 316), title, n, "Players with a title", sort=("c", title, "Ascending"), units=1, vfilter=(title, ["1 Grandmaster (GM)", "2 International master (IM)", "3 FIDE master (FM)", "4 Candidate master (CM)",
+        "5 Woman grandmaster (WGM)", "6 Woman international master (WIM)", "7 Woman FIDE master (WFM)", "8 Woman candidate master (WCM)"]))
+    add("clusteredColumnChart", (mw + gap, 392, sw, 316), age, gms, "Grandmasters by age")
+
+
+def layout_unesco(c):
+    """World Heritage sites (one row a site, country and criterion). Dims: region, country, kind, criterion, danger, shared, decade; the date is the year of inscription. Pages: Map, Countries, Timeline, Criteria, In danger."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    region, country, kind, crit, danger, shared, decade = (c.d(i) for i in range(7))
+    n, ncountry, indanger, natural, nshared, area, perSite, lat, lon, sofar, dshare, dyears = (c.m(i) for i in range(12))
+    mw = round(CW * 0.6)
+    sw = CW - mw - gap
+    kinds = (kind, {"Cultural": "#C4562E", "Natural": "#3E8E7E", "Mixed": "#E0A030"})
+    pid, vis, nz = c.new_page("overview", c.title)
+    kpi_row(c, pid, vis, nz, [n, ncountry, natural, nshared, indanger], h=88, spark=0, plain=[n, ncountry, nshared, indanger])
+    vis.append(v_gen(pid, "map", "scatterChart", t, {"Category": [("c", "Site")], "X": [("m", lon)], "Y": [("m", lat)], "Series": [("c", kind)]}, f, "Every site as a dot: longitude and latitude", *g(0, 164, CW, 544), nz(), tip=c.tip, legend=True,
+                     no_labels=True, ranges=((-180, 180), (-60, 85)), colors=kinds))
+
+    pid, vis, nz = c.new_page("countries", "Countries")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [country, region], [n, natural, nshared, indanger], n, f, "Countries by number of sites", *g(0, 64, mw, 644), nz(), n, size=11, first_width=150))
+    add("clusteredBarChart", (mw + gap, 64, sw, 250), region, n, "Sites by region")
+    vis.append(v_treemap(pid, t, fld_col(t, country), country, area, f[area], "Protected area, thousand km\u00b2", *g(mw + gap, 326, sw, 382), nz(), tip=c.tip, units=1))
+
+    pid, vis, nz = c.new_page("timeline", "Timeline")
+    add = adder(c, pid, vis, nz)
+    add("columnChart", (0, 64, CW, 310), "Year", n, "New sites by year", series=kind, colors=kinds, extra={"labels": {"show": flag(False)}, **year_axis(1978, 2026)})
+    add("areaChart", (0, 386, sw, 322), "Year", sofar, "Sites on the list so far", extra={**year_axis(1978, 2026), "valueAxis": {"labelDisplayUnits": num(1)}})
+    vis.append(v_heat(pid, t, region, decade, n, f, "New sites by region and decade", *g(sw + gap, 386, mw, 322), nz(), size=12, totals=False, fill=(5, 6, 290)))
+
+    pid, vis, nz = c.new_page("criteria", "Criteria")
+    add = adder(c, pid, vis, nz)
+    add("clusteredBarChart", (0, 64, CW / 2 - gap / 2, 644), crit, n, "Why they are on the list: sites by criterion", sort=("c", crit, "Ascending"))
+    vis.append(v_heat(pid, t, crit, region, n, f, "Criterion by region", *g(CW / 2 + gap / 2, 64, CW / 2 - gap / 2, 400), nz(), size=9, totals=False, fill=(10, 5, 270)))
+    add("clusteredColumnChart", (CW / 2 + gap / 2, 476, CW / 2 - gap / 2, 232), decade, perSite, "Criteria met per site, by decade of inscription")
+
+    pid, vis, nz = c.new_page("danger", "In danger")
+    add = adder(c, pid, vis, nz)
+    now = (danger, ["In danger now"])
+    vis.append(v_rank(pid, t, ["Site", "Danger_since"], [dyears], dyears, f, "Sites in danger now and the year they went on the danger list", *g(0, 64, mw, 644), nz(), dyears, vfilter=now, size=10, first_width=430))
+    add("clusteredBarChart", (mw + gap, 64, sw, 316), country, indanger, "Sites in danger now, by country", vfilter=now)
+    add("clusteredBarChart", (mw + gap, 392, sw, 316), region, dshare, "Share of the region's sites that are in danger")
+
+
+def layout_pump(c):
+    """Weekly pump prices by country and fuel, with and without tax. Dims: fuel, country, group; needs a date. Pages: Prices, Taxes, Poland, Shocks, Fuels."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    fuel, country, group = (c.d(i) for i in range(3))
+    eup, eud, plp, pld, tank, price, net, tax, now, change, high, netnow, taxnow, sharenow, plgap, share = (c.m(i) for i in range(16))
+    mw = round(CW * 0.6)
+    sw = CW - mw - gap
+    petrol, diesel, lpg, oil = "Petrol 95", "Diesel", "LPG (autogas)", "Heating oil"
+    eu, members = (country, ["EU average"]), (group, ["EU member"])
+    cents = {"valueAxis": {"labelDisplayUnits": num(1)}}
+
+    def only(value, key):
+        extra_filter(vis[-1], t, fuel, value if isinstance(value, list) else [value], pid, key)
+
+    pid, vis, nz = c.new_page("overview", c.title)
+    add = adder(c, pid, vis, nz)
+    kpi_row(c, pid, vis, nz, [eup, eud, plp, pld, tank], h=88, spark=0)
+    add("lineChart", (0, 164, mw, 544), "Month", price, "Average EU price at the pump, \u20ac a litre", series=fuel, vfilter=eu, extra=cents)
+    add("clusteredBarChart", (mw + gap, 164, sw, 544), country, now, "Petrol 95 now, \u20ac a litre", vfilter=members)
+    only(petrol, "p")
+
+    pid, vis, nz = c.new_page("taxes", "Taxes")
+    add = adder(c, pid, vis, nz)
+    add("barChart", (0, 64, mw, 644), country, [netnow, taxnow], "Petrol 95 now: what is fuel and what is tax, \u20ac a litre", vfilter=members, sort=("m", taxnow, "Descending"))
+    only(petrol, "p")
+    add("clusteredColumnChart", (mw + gap, 64, sw, 300), fuel, sharenow, "Share of tax in the EU average price now", vfilter=eu)
+    add("lineChart", (mw + gap, 376, sw, 332), "Year", share, "Share of tax in the EU average price, by year", series=fuel, vfilter=eu, extra=year_axis(2005, 2026))
+
+    pid, vis, nz = c.new_page("poland", "Poland")
+    add = adder(c, pid, vis, nz)
+    near = (country, ["Poland", "Germany", "Czechia", "Slovakia", "Lithuania"])
+    add("lineChart", (0, 64, CW, 310), "Month", price, "Petrol 95 in Poland and its neighbours in the EU, \u20ac a litre", series=country, vfilter=near, extra=cents,
+        colors=(country, {"Poland": "#D7263D", "Germany": "#17262F", "Czechia": "#0B6E99", "Slovakia": "#5FAE57", "Lithuania": "#C9A227"}))
+    only(petrol, "p")
+    add("clusteredColumnChart", (0, 386, mw, 322), "Year", plgap, "Poland minus the EU average, \u20ac a litre", series=fuel, vfilter=(fuel, [petrol, diesel]), extra={"labels": {"show": flag(False)}, "valueAxis": {"show": flag(True)}})
+    vis.append(v_rank(pid, t, [country], [now, taxnow, sharenow, change], now, f, "Diesel now: Poland and its neighbours", *g(mw + gap, 386, sw, 322), nz(), now, vfilter=near, size=10, first_width=90))
+    only(diesel, "d")
+
+    pid, vis, nz = c.new_page("shocks", "Shocks")
+    add = adder(c, pid, vis, nz)
+    add("stackedAreaChart", (0, 64, mw, 300), "Month", [net, tax], "Diesel, EU average: fuel and tax, \u20ac a litre", vfilter=eu, extra=cents)
+    only(diesel, "d")
+    add("clusteredBarChart", (mw + gap, 64, sw, 300), country, change, "Diesel: change in a year", vfilter=members)
+    only(diesel, "d")
+    vis.append(v_heat(pid, t, country, "Year", price, f, "Diesel by country and year, \u20ac a litre", *g(0, 376, CW, 332), nz(), size=9, totals=False, fill=(30, 22, 140)))
+    vis[-1]["filterConfig"] = filter_config(t, fuel, [diesel], pid, "heat")
+
+    pid, vis, nz = c.new_page("fuels", "Fuels")
+    add = adder(c, pid, vis, nz)
+    third = (CW - 2 * gap) / 3
+    for i, (x, name) in enumerate(((diesel, "Diesel now"), (lpg, "LPG now"), (oil, "Heating oil now"))):
+        add("clusteredBarChart", (i * (third + gap), 64, third, 370), country, now, name + ", \u20ac a litre", vfilter=members)
+        only(x, "f")
+    add("lineChart", (0, 446, CW, 262), "Month", net, "EU average before tax, \u20ac a litre", series=fuel, vfilter=eu, extra=cents)
+
+
+def layout_flights(c):
+    """Flights grouped by day, block of departure hours, airline and airport. Dims: airline, airport, hour block, weekday; needs a date. Pages: Board, Hours, Airlines, Airports, Causes."""
+    t, f, g, gap = c.table, c.fmts, c.g, c.gap
+    airline, airport, hour, weekday = (c.d(i) for i in range(4))
+    n, late, canc, avg, late2, lost, own, knock, space, weather, cancelled, wcanc = (c.m(i) for i in range(12))
+    mw = round(CW * 0.6)
+    sw = CW - mw - gap
+    causes = [knock, own, space, weather]
+    pid, vis, nz = c.new_page("overview", c.title)
+    add = adder(c, pid, vis, nz)
+    kpi_row(c, pid, vis, nz, [n, late, canc, avg, late2], h=88, spark=0, plain=[n])
+    add("lineChart", (0, 164, CW, 236), "Date", late, "Share of flights that arrived 15 minutes late or more, day by day")
+    add("clusteredColumnChart", (0, 412, sw, 296), hour, late, "Late flights by the hour of departure")
+    add("clusteredBarChart", (sw + gap, 412, mw / 2 - gap / 2, 296), airline, late, "Late flights by airline")
+    add("clusteredBarChart", (sw + gap + mw / 2 + gap / 2, 412, mw / 2 - gap / 2, 296), airport, late, "Late flights by airport")
+
+    pid, vis, nz = c.new_page("hours", "Hours")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_heat(pid, t, weekday, hour, late, f, "Share of late flights: day of the week by hour of departure", *g(0, 64, mw, 340), nz(), size=14, totals=False, fill=(7, 6, 170)))
+    add("clusteredColumnChart", (mw + gap, 64, sw, 340), weekday, late, "Late flights by day of the week")
+    add("clusteredColumnChart", (0, 416, sw, 292), hour, avg, "Average delay by hour of departure, minutes")
+    add("lineClusteredColumnComboChart", (sw + gap, 416, mw, 292), "Month", n, "Flights and the share cancelled, by month", y2=canc, extra={"valueAxis": {"labelDisplayUnits": num(1)}})
+
+    pid, vis, nz = c.new_page("airlines", "Airlines")
+    add = adder(c, pid, vis, nz)
+    vis.append(v_rank(pid, t, [airline], [n, late, late2, canc, avg], late, f, "Airlines compared", *g(0, 64, mw, 400), nz(), late, size=12, first_width=120))
+    vis.append(v_gen(pid, "sc", "scatterChart", t, {"Category": [("c", airline)], "X": [("m", canc)], "Y": [("m", late)], "Size": [("m", n)]}, f, "Late or cancelled?", *g(mw + gap, 64, sw, 400), nz(), tip=c.tip))
+    add("hundredPercentStackedBarChart", (0, 476, CW, 232), airline, causes, "Why they were late: share of the delay minutes", extra={"labels": {"show": flag(False)}})
+
+    pid, vis, nz = c.new_page("airports", "Airports")
+    vis.append(v_rank(pid, t, [airport], [n, late, canc, avg], late, f, "The 30 busiest airports", *g(0, 64, CW / 2 - gap / 2, 644), nz(), late, size=11, first_width=170))
+    vis.append(v_heat(pid, t, airport, hour, late, f, "Share of late flights by hour of departure", *g(CW / 2 + gap / 2, 64, CW / 2 - gap / 2, 644), nz(), size=10, totals=False, fill=(31, 6, 180)))
+
+    pid, vis, nz = c.new_page("causes", "Causes")
+    add = adder(c, pid, vis, nz)
+    add("columnChart", (0, 64, mw, 316), "Month", causes, "Delay minutes by cause, million", extra={"labels": {"show": flag(False)}})
+    vis.append(v_gen(pid, "mix", "donutChart", t, {"Y": [("m", m) for m in causes]}, f, "Where the minutes come from", *g(mw + gap, 64, sw, 316), nz(), tip=c.tip, legend=True))
+    vis[-1]["visual"]["visualType"] = "pieChart"      # a ring would show the first cause alone in its middle
+    vis.append(v_rank(pid, t, ["Date"], [n, late, canc, cancelled], canc, f, "The worst days of the year", *g(0, 392, mw, 316), nz(), canc, size=11, first_width=120))
+    add("columnChart", (mw + gap, 392, sw, 316), "Month", wcanc, "Flights cancelled because of the weather", units=1)
+
+
 LAYOUT_PAGES = {
+    "top10": [("overview", "On now"), ("hits", "Hits"), ("world", "Countries"), ("language", "Languages"), ("poland", "Poland"), ("details", "Details"), ("about", "About")],
+    "breaches": [("overview", "Case file"), ("leaks", "What leaks"), ("delay", "Delay"), ("passwords", "Passwords"), ("details", "Details"), ("about", "About")],
+    "chess": [("overview", "Board"), ("nations", "Nations"), ("women", "Women"), ("ages", "Ages"), ("masters", "Masters"), ("details", "Details"), ("about", "About")],
+    "unesco": [("overview", "Map"), ("countries", "Countries"), ("timeline", "Timeline"), ("criteria", "Criteria"), ("danger", "In danger"), ("details", "Details"), ("about", "About")],
+    "pump": [("overview", "Prices"), ("taxes", "Taxes"), ("poland", "Poland"), ("shocks", "Shocks"), ("fuels", "Fuels"), ("details", "Details"), ("about", "About")],
+    "flights": [("overview", "Board"), ("hours", "Hours"), ("airlines", "Airlines"), ("airports", "Airports"), ("causes", "Causes"), ("details", "Details"), ("about", "About")],
     "pulse": [("overview", "Overview"), ("rhythm", "Rhythm"), ("weather", "Weather"), ("seasons", "Seasons"), ("details", "Details"), ("about", "About")],
     "flow": [("overview", "Overview"), ("patients", "Patients"), ("stay", "Stay"), ("treatment", "Treatment"), ("details", "Details"), ("about", "About")],
     "lab": [("overview", "Overview"), ("chemistry", "Chemistry"), ("compare", "Compare"), ("bands", "Bands"), ("details", "Details"), ("about", "About")],
@@ -3221,7 +3583,8 @@ LAYOUTS = {"pulse": layout_pulse, "flow": layout_flow, "lab": layout_lab, "board
            "nutri": layout_nutri, "orbits": layout_orbits, "transit": layout_transit,
            "world": layout_world, "holiday": layout_holiday, "bricks": layout_bricks,
            "sats": layout_sats, "roads": layout_roads, "fx": layout_fx,
-           "congress": layout_congress, "storms": layout_storms, "league": layout_league, "planets": layout_planets, "wikitop": layout_wikitop, "nations": layout_nations, "prices": layout_prices, "estate": layout_estate, "plants": layout_plants, "refugees": layout_refugees, "recalls": layout_recalls, "harvest": layout_harvest, "meteorites": layout_meteorites, "cities": layout_cities}
+           "congress": layout_congress, "storms": layout_storms, "league": layout_league, "planets": layout_planets, "wikitop": layout_wikitop, "nations": layout_nations, "prices": layout_prices, "estate": layout_estate, "plants": layout_plants, "refugees": layout_refugees, "recalls": layout_recalls, "harvest": layout_harvest, "meteorites": layout_meteorites, "cities": layout_cities,
+           "top10": layout_top10, "breaches": layout_breaches, "chess": layout_chess, "unesco": layout_unesco, "pump": layout_pump, "flights": layout_flights}
 
 
 def theme_json():
@@ -3257,7 +3620,7 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
     labels = {"overview": "Overview", "breakdown": "Breakdown", "compare": "Compare", "trends": "Trends", "matrix": "Matrix", "details": "Details", "about": "About"}
     if layout != "classic":
         keys, labels = [k for k, _ in LAYOUT_PAGES[layout]], dict(LAYOUT_PAGES[layout])
-        if layout in ("pulse", "mix", "macro", "climate", "cycle", "quake", "desk", "grid", "transit", "world", "holiday", "sats", "roads", "fx", "congress", "storms", "league", "wikitop", "nations", "prices", "estate", "refugees", "recalls", "harvest", "meteorites", "cities") and not date:
+        if layout in ("pulse", "mix", "macro", "climate", "cycle", "quake", "desk", "grid", "transit", "world", "holiday", "sats", "roads", "fx", "congress", "storms", "league", "wikitop", "nations", "prices", "estate", "refugees", "recalls", "harvest", "meteorites", "cities", "top10", "breaches", "unesco", "pump", "flights") and not date:
             sys.exit(f"the {layout} layout needs a date column")
     pid_of = {k: oid("page", k) for k in keys}
     tip_pid = oid("page", "tooltip")
@@ -3288,7 +3651,15 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
             counter[0] += 10
             return counter[0]
 
-        if STYLE["nav"] in ("left", "right"):
+        if STYLE["nav"] == "scene":             # the picture of the page holds the title and the tabs: only the words on the tabs are laid over it
+            vis, t = [], STYLE["tabs"]
+            for i, k in enumerate(keys):
+                active = k == key
+                low = t["h"] * 0.42 if STYLE.get("tab_low") else 0
+                colour = STYLE["nav_active_text"] if active else STYLE.get("nav_alt_text", STYLE["nav_text"]) if i % 2 else STYLE["nav_text"]
+                vis += v_button(pid, f"nav-{k}", t["x"] + i * t["dx"], t["y"] + i * t["dy"] + low, t["w"], t["h"] - low, 10 + 2 * i, STYLE.get("tab_indent", "") + labels[k], ("page", pid_of[k]), fill=None,
+                                text_color=colour, bold=active or STYLE_NAME == "marquee", size=9 if t["w"] < 100 else 11)
+        elif STYLE["nav"] in ("left", "right"):
             x0 = 0 if STYLE["nav"] == "left" else 1280 - NAV_W
             vis = [v_shape(pid, "nav-bg", x0, 0, NAV_W, 720, 1, NAVY),
                    v_textbox(pid, "nav-title", x0 + 14, 18, NAV_W - 24, 56, 2, [(title, {"fontSize": "13pt", "fontWeight": "bold", "color": "#FFFFFF"})])]
@@ -3774,6 +4145,8 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
     runs += [("", None), ("Measures", head)]
     runs += [(f"{m[0]} = {m[1]}", body) for m in measures if m[3] in ("rows", "custom")]
     vis.append(v_textbox(pid, "about", *g(0, 64, CW, 644), nz(), runs, card=True))
+    if STYLE.get("scene"):
+        vis[-1]["visual"]["visualContainerObjects"]["padding"] = [{"properties": {k: num(18) for k in ("top", "left", "right", "bottom")}}]
 
     # ---- tooltip page (320 x 240): the three main measures for whatever the mouse is over
     tip_vis = []
@@ -3787,9 +4160,10 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
         "version.json": {"$schema": f"{SCHEMA}/versionMetadata/{V_VERSION}/schema.json", "version": "2.0.0"},
         "pages/pages.json": {"$schema": f"{SCHEMA}/pagesMetadata/{V_PAGES}/schema.json", "pageOrder": [p[0] for p in pages] + [tip_pid], "activePageName": pages[0][0]},
     }
+    key_of = {v: k for k, v in pid_of.items()}
     for pid, pname, visuals in pages:
         files[f"pages/{pid}/page.json"] = {"$schema": f"{SCHEMA}/page/{V_PAGE}/schema.json", "name": pid, "displayName": pname,
-                                           "displayOption": "FitToPage", "height": PAGE_H, "width": PAGE_W, **({"objects": page_background("paper.jpg")} if STYLE.get("art") else {})}
+                                           "displayOption": "FitToPage", "height": PAGE_H, "width": PAGE_W, **({"objects": page_background("paper.jpg")} if STYLE.get("art") else {"objects": page_background(f"scene_{key_of[pid]}.jpg")} if STYLE.get("scene") else {})}
         for v in visuals:
             files[f"pages/{pid}/visuals/{v['name']}/visual.json"] = v
     files[f"pages/{tip_pid}/page.json"] = {"$schema": f"{SCHEMA}/page/{V_PAGE}/schema.json", "name": tip_pid, "displayName": "Tooltip", "displayOption": "ActualSize",
@@ -3867,13 +4241,14 @@ def main():
     ap.add_argument("--dims", help="comma-separated categorical columns to use as slicers and chart axes")
     ap.add_argument("--culture", default="en-US")
     ap.add_argument("--stripes", help="a text file with comma-separated hex colours, one for every year, for the header of the warming style")
+    ap.add_argument("--board", help='numbers for the price board of the station style, "label=1.74,..." (three), and a note after a "|"')
     ap.add_argument("--assets", help="a folder with the pictures of a picture style (paper.jpg, title.png, icon_*.png, mascot.png, trail.png: see pbiart_atlas.py)")
     ap.add_argument("--geo", help='geographic columns for map visuals, "Column=Category,...": for example "State=StateOrProvince,Lat=Latitude,Lon=Longitude"')
     ap.add_argument("--rows-name", default="Rows", help="name of the row-count measure, for example Patients or Wines")
     ap.add_argument("--style", choices=sorted(STYLES), default="clean",
-                    help="look of the report: ember (night sky with a comet), warming (stripes of the years in the header, see --stripes), passport (dark green cover, cream cards, a red stamp box), label (white and black with heavy rules), field (wheat header with furrows), receipt (till roll, monospace, dashed rule), skyline (sky-blue header with buildings), voltage (near-black with a caution-tape strip), wiki (white, grey sidebar, blue links), sunrise (cream, orange header with dropdown filters), vintage (aged paper, ink icons, a lettered title, needs --assets), capitol (parchment, navy bar with stars), cyclone (deep sea blue, floating menu), pitch (mown stripes, yellow card), blueprint (drawing-board blue, orange menu), tarmac (a bar with a yellow centre line, road-sign tabs), bank (mint paper, green bars, gold, tabs at the bottom), atlas (UN blue, tabs on a rule), riviera (sand and teal with a filter panel), brick (yellow bar with studs), meadow (cream and forest green, pages in a pill), radar (green-black with a radar disc), loop (black bar with line-coloured bullets), helpdesk (navy web app with sidebar filters), orchid (dark indigo dashboard), lilac (light lavender dashboard), laurel (black and gold, serif title), solar (indigo with a sun and an orbit of pages), basalt (light with a slim numbered rail), frost (airy ice blue, centred title), pastel (pink and lavender, floating side card), newsprint (a front page in black and red), storm (slate with a numbered rail), terminal (amber on black), garage (cream with a bottom dock),  clean (light, left menu), midnight (dark blue, filters in the header), sunset (brown and orange, tabs on top), "
+                    help="look of the report: scene styles with drawn pages: marquee (cinema front), dossier (case file), gambit (chessboard), heritage (aqueduct), station (petrol station, see --board), departures (split-flap board); ember (night sky with a comet), warming (stripes of the years in the header, see --stripes), passport (dark green cover, cream cards, a red stamp box), label (white and black with heavy rules), field (wheat header with furrows), receipt (till roll, monospace, dashed rule), skyline (sky-blue header with buildings), voltage (near-black with a caution-tape strip), wiki (white, grey sidebar, blue links), sunrise (cream, orange header with dropdown filters), vintage (aged paper, ink icons, a lettered title, needs --assets), capitol (parchment, navy bar with stars), cyclone (deep sea blue, floating menu), pitch (mown stripes, yellow card), blueprint (drawing-board blue, orange menu), tarmac (a bar with a yellow centre line, road-sign tabs), bank (mint paper, green bars, gold, tabs at the bottom), atlas (UN blue, tabs on a rule), riviera (sand and teal with a filter panel), brick (yellow bar with studs), meadow (cream and forest green, pages in a pill), radar (green-black with a radar disc), loop (black bar with line-coloured bullets), helpdesk (navy web app with sidebar filters), orchid (dark indigo dashboard), lilac (light lavender dashboard), laurel (black and gold, serif title), solar (indigo with a sun and an orbit of pages), basalt (light with a slim numbered rail), frost (airy ice blue, centred title), pastel (pink and lavender, floating side card), newsprint (a front page in black and red), storm (slate with a numbered rail), terminal (amber on black), garage (cream with a bottom dock),  clean (light, left menu), midnight (dark blue, filters in the header), sunset (brown and orange, tabs on top), "
                          "violet (purple, left menu), neon (black with cyan, tabs at the bottom), paper (cream, serif headline), bordeaux (burgundy rail on the right)")
-    ap.add_argument("--layout", choices=["classic", "pulse", "flow", "lab", "board", "story", "mix", "atlas", "macro", "catalog", "climate", "pyramid", "bump", "people", "cycle", "quake", "desk", "market", "grid", "nutri", "orbits", "transit", "world", "holiday", "bricks", "sats", "roads", "fx", "congress", "storms", "league", "planets", "wikitop", "nations", "prices", "estate", "plants", "refugees", "recalls", "harvest", "meteorites", "cities"], default="classic",
+    ap.add_argument("--layout", choices=["classic", "pulse", "flow", "lab", "board", "story", "mix", "atlas", "macro", "catalog", "climate", "pyramid", "bump", "people", "cycle", "quake", "desk", "market", "grid", "nutri", "orbits", "transit", "world", "holiday", "bricks", "sats", "roads", "fx", "congress", "storms", "league", "planets", "wikitop", "nations", "prices", "estate", "plants", "refugees", "recalls", "harvest", "meteorites", "cities", "top10", "breaches", "chess", "unesco", "pump", "flights"], default="classic",
                     help="which pages and charts: classic (bars, donut, scatter, matrices), pulse (time series: combo, heat map, stacked area, gauge), "
                          "flow (categories: funnel, ribbon, waterfall, 100%% stacked), lab (numeric columns: gauge, small multiples, scatter by group), "
                          "board (a ranked table with data bars, actual against target), story (insight cards beside the charts), mix (stacked columns and bars, air-quality bands), "
@@ -3886,6 +4261,7 @@ def main():
                          "world (country demography with a play-axis bubble chart), holiday (tourism seasons and the COVID dip), bricks (a set catalogue: themes, sizes, giants), "
                          "sats (a satellite catalogue: orbits, constellations, countries), roads (road collisions: time, conditions, speed, places), fx (exchange rates: strength, volatility, lifespans), "
                          "wikitop (the most viewed articles of an encyclopedia: traffic, stars, evergreens, calendar), nations (countries over time: wealth, a play-axis bubble chart, internet, electricity, carbon), prices (inflation by country and category: a country-by-year heat map, the basket, the 2022 shock), estate (house prices by area and month: nations, regions, home types, buyers, local authorities, booms and busts), plants (power plants: a world map of cells, fuels, countries, age, giants), refugees (forced displacement: origins, hosts, flows between regions, people inside their own country and returns), recalls (food recalls: reasons, foods, a state tile map, how fast firms act), harvest (crops and livestock: staples and yields, producers, regions, growth since 1961), meteorites (a world map of cells, timeline, types, places, giants), cities (temperature anomalies of big cities: warming stripes by continent, city ranking, decades heat table, seasons, records), planets (a catalogue of planets with the picture style vintage: found each year by method, kinds of world, neighbours), congress (a legislature: seats, ideology, ages, careers), storms (tropical cyclones: seasons, tracks, intensity, records), league (a football league: table, points, style, referees), "
+                         "top10 (weekly top 10 lists: hits, countries, languages), breaches (data breaches: what leaks, delay, passwords), chess (rated players: nations, women, ages, masters), unesco (heritage sites: map, criteria, danger), pump (fuel prices: taxes, one country, shocks), flights (delays by hour, airline, airport and cause), "
                          "atlas (a tile-grid map and a dot map with a ranking), macro (latest values and changes, rates, cycles), catalog (a vehicle catalogue: brands, engines, electric)")
     ap.add_argument("--insight", action="append", help='for the story layout: an insight card as "BIG NUMBER|sentence", repeatable (six are used)')
     ap.add_argument("--measure", action="append", help='custom DAX measure "Name=DAX|format" ({T} = table name); custom measures are used first in cards and charts')
@@ -3955,6 +4331,13 @@ def main():
         dest = rp / "StaticResources" / "SharedResources" / "BaseThemes" / theme_file.name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(theme_file, dest)
+    if STYLE.get("scene"):                   # draw the page pictures of a scene style
+        import tempfile
+        import pbiart_scenes
+        board, _, note = (args.board or "").partition("|")
+        STYLE["board_note"] = note
+        ASSET_DIR = Path(tempfile.mkdtemp(prefix="pbigen_scene_"))
+        pbiart_scenes.draw(STYLE["scene"], STYLE, [k for k, _ in LAYOUT_PAGES[args.layout]], title, ASSET_DIR, [tuple(x.split("=")) for x in board.split(",") if "=" in x])
     files, theme, report_filters = build_report(table, title, date, dims, metrics, measures, cols, args.about, args.source, args.layout, args.insight)
     write_json(rp / "definition" / "report.json", report_json(theme_name, report_filters))
     for rel, obj in files.items():
