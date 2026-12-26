@@ -3901,7 +3901,10 @@ def layout_spec(c):
     """The pages come from a JSON file (--pages) and not from code. A page = {"key", "tab", "title", "kpi": [measures], "prec": [measures], "rows": [[weight, [[weight, item or [items one under another]], ...]], ...]};
     the rows share the height and the items of a row its width by their weights. An item = {"kind", "cat", "m" (one or a list), "title"} and, if needed, series, sort, filter [column, [values]], units,
     labels (false = none), full (whole numbers on the axis), years [from, to], colors [column, {label: colour}], stack (100% kinds are kinds of Power BI). Kinds of its own: heat (cat, series, m, first = width of the headings),
-    rank (cols, m, bar, sort_by, asc), map (cell, m = [x, y], series, ranges, colors), bubble (cat, m = [x, y, size], series), treemap (cat, m)."""
+    rank (cols, m, bar, sort_by, asc), 
+    A page with "free": [[x, y, w, h, item], ...] has no grid: every item has its own place on the 1280 x 720 page, its own ink, muted and card colour (card "none" = straight on the picture), title_size and title_font,
+    and two more kinds: text (text, size, bold, italic, font, align, ink) and kpi (m, size, color, font, align, label = false, prec). axes = false and legend = false hide them. The scene draws everything else; it finds the pages in st["pages"].
+    More kinds: map (cell, m = [x, y], series, ranges, colors), bubble (cat, m = [x, y, size], series), treemap (cat, m)."""
     t, f, gap = c.table, c.fmts, c.gap
 
     def draw(it, x, y, w, h, pid, vis, nz, add):
@@ -3944,9 +3947,53 @@ def layout_spec(c):
             else:
                 vis[-1]["filterConfig"] = cfg
 
+    def draw_free(it, box, pid, vis, nz, add):
+        """One item at a free place of the 1280 x 720 page; the item can have its own colours (ink, muted, card = none for no background)."""
+        global INK, MUTED, CARD
+        keep, flat, grid = (INK, MUTED, CARD), STYLE.get("flat"), c.g
+        INK, MUTED = it.get("ink", INK), it.get("muted", it.get("ink", MUTED))
+        STYLE["flat"] = it.get("card", "none" if flat else CARD) == "none"
+        CARD = CARD if STYLE["flat"] else it.get("card", CARD)
+        c.g = lambda *q: q
+        try:
+            if it["kind"] == "text":
+                look = {"fontSize": f"{it.get('size', 14)}pt", "color": INK, **({"fontWeight": "bold"} if it.get("bold") else {}), **({"fontStyle": "italic"} if it.get("italic") else {}),
+                        **({"fontFamily": it["font"]} if it.get("font") else {}), **({"_align": it["align"]} if it.get("align") else {})}
+                vis.append(v_textbox(pid, f"text-{len(vis)}", *box, nz(), [(line, look) for line in it["text"].split("\n")]))
+                vis[-1]["visual"]["visualContainerObjects"] = {k: v for k, v in card_objects().items() if k != "border"}
+            elif it["kind"] == "kpi":
+                vis.append(v_card(pid, t, it["m"], f[it["m"]], *box, nz(), plain=not it.get("prec"), prec=bool(it.get("prec"))))
+                one, side = {"selector": {"id": "default"}}, tx(it.get("align", "left"))
+                o = vis[-1]["visual"].setdefault("objects", {})
+                o.setdefault("value", []).append({"properties": {"fontSize": num(it.get("size", 28)), "fontColor": solid(it.get("color", INK)), "horizontalAlignment": side, **({"fontFamily": tx(it["font"])} if it.get("font") else {})}, **one})
+                o["label"] = [{"properties": {"show": flag(it.get("label") is not False), "fontColor": solid(MUTED), "fontSize": num(it.get("label_size", 11)), "horizontalAlignment": side}, **one}]
+                o["outline"] = [{"properties": {"show": flag(False)}, **one}]
+                o["fillCustom"] = [{"properties": {"show": flag(True), "fillColor": solid(CARD), "transparency": num(100)}, **one}]
+                o["borderCustom"] = [{"properties": {"show": flag(False)}, **one}]
+                o["padding"] = [{"properties": {q: num(0, "L") for q in ("topMargin", "rightMargin", "bottomMargin", "leftMargin")}, **one}]
+            else:
+                draw(it, *box, pid, vis, nz, add)
+            for key, parts in (("axes", ("valueAxis", "categoryAxis")), ("legend", ("legend",))):
+                if it.get(key) is False and it["kind"] not in ("text", "kpi"):
+                    for part in parts:
+                        o = vis[-1]["visual"].setdefault("objects", {}).setdefault(part, [{"properties": {}}])
+                        o[0]["properties"]["show"] = flag(False)
+                        if part != "legend":
+                            o[0]["properties"]["showAxisTitle"] = flag(False)
+            if it.get("title_size") and it.get("title"):
+                vis[-1]["visual"]["visualContainerObjects"]["title"][0]["properties"]["fontSize"] = num(it["title_size"])
+            if it.get("title_font") and it.get("title"):
+                vis[-1]["visual"]["visualContainerObjects"]["title"][0]["properties"]["fontFamily"] = tx(it["title_font"])
+        finally:
+            (INK, MUTED, CARD), c.g, STYLE["flat"] = keep, grid, flat
+
     for page in PAGES:
         pid, vis, nz = c.new_page(page["key"], page.get("title", page["tab"]))
         add = adder(c, pid, vis, nz)
+        for x, y, w, h, it in page.get("free", []):
+            draw_free(it, (x, y, w, h), pid, vis, nz, add)
+        if page.get("free"):
+            continue
         top = 64
         if page.get("kpi"):
             kpi_row(c, pid, vis, nz, page["kpi"], h=88, spark=0, plain=[m for m in page["kpi"] if m not in page.get("prec", [])], prec=page.get("prec", []))
@@ -4098,13 +4145,14 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
             return counter[0]
 
         if STYLE["nav"] == "scene":             # the picture of the page holds the title and the tabs: only the words on the tabs are laid over it
-            vis, t = [], STYLE["tabs"]
+            vis, t = [], STYLE.get("tabs")
             for i, k in enumerate(keys):
                 active = k == key
                 low = t["h"] * 0.42 if STYLE.get("tab_low") else 0
                 colour = STYLE["nav_active_text"] if active else STYLE["nav_texts"][i % len(STYLE["nav_texts"])] if STYLE.get("nav_texts") else STYLE.get("nav_alt_text", STYLE["nav_text"]) if i % 2 else STYLE["nav_text"]
-                vis += v_button(pid, f"nav-{k}", t["x"] + i * t["dx"], t["y"] + i * t["dy"] + low, t["w"], t["h"] - low, 10 + 2 * i, STYLE.get("tab_indent", "") + labels[k], ("page", pid_of[k]), fill=None,
-                                text_color=colour, bold=active or STYLE_NAME == "marquee", size=9 if t["w"] < 100 else 11)
+                bx, by, bw, bh = STYLE["tab_boxes"][i] if STYLE.get("tab_boxes") else (t["x"] + i * t["dx"], t["y"] + i * t["dy"] + low, t["w"], t["h"] - low)
+                vis += v_button(pid, f"nav-{k}", bx, by, bw, bh, 10 + 2 * i, STYLE.get("tab_indent", "") + labels[k], ("page", pid_of[k]), fill=None,
+                                text_color=colour, bold=active or STYLE_NAME == "marquee", size=STYLE.get("tab_size", 9 if bw < 100 else 11))
         elif STYLE["nav"] in ("left", "right"):
             x0 = 0 if STYLE["nav"] == "left" else 1280 - NAV_W
             vis = [v_shape(pid, "nav-bg", x0, 0, NAV_W, 720, 1, NAVY),
@@ -4577,7 +4625,7 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
     # ---- 6. Details
     pid, vis, nz = new_page("details", "Details")
     shown = [c["name"] for c in cols if c["kind"] != "empty"][:14]
-    vis.append(v_table(pid, table, shown, [rows_name], "Rows", *g(0, 64, CW, 644), nz()))
+    vis.append(v_table(pid, table, shown, [rows_name], "Rows", *(STYLE.get("body") or g(0, 64, CW, 644)), nz()))
 
     # ---- 7. About
     pid = pid_of["about"]
@@ -4590,7 +4638,7 @@ def build_report(table, title, date, dims, metrics, measures, cols, about=None, 
         runs += [("", None), ("Data source", head), (source, body)]
     runs += [("", None), ("Measures", head)]
     runs += [(f"{m[0]} = {m[1]}", body) for m in measures if m[3] in ("rows", "custom")]
-    vis.append(v_textbox(pid, "about", *g(0, 64, CW, 644), nz(), runs, card=True))
+    vis.append(v_textbox(pid, "about", *(STYLE.get("body") or g(0, 64, CW, 644)), nz(), runs, card=True))
     if STYLE.get("scene"):
         vis[-1]["visual"]["visualContainerObjects"]["padding"] = [{"properties": {k: num(18) for k in ("top", "left", "right", "bottom")}}]
 
@@ -4791,6 +4839,7 @@ def main():
         board, _, note = (args.board or "").partition("|")
         STYLE["board_note"] = note
         ASSET_DIR = Path(tempfile.mkdtemp(prefix="pbigen_scene_"))
+        STYLE["pages"] = {q["key"]: q for q in PAGES}
         pbiart_scenes.draw(STYLE["scene"], STYLE, [k for k, _ in LAYOUT_PAGES[args.layout]], title, ASSET_DIR, [tuple(x.split("=")) for x in board.split(",") if "=" in x])
     files, theme, report_filters = build_report(table, title, date, dims, metrics, measures, cols, args.about, args.source, args.layout, args.insight)
     write_json(rp / "definition" / "report.json", report_json(theme_name, report_filters))

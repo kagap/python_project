@@ -49,6 +49,8 @@ def gradient(im, x, y, w, h, top, bottom):
 
 
 def tabs(st, n):
+    if st.get("tab_boxes"):
+        return [tuple(q) for q in st["tab_boxes"][:n]]
     t = st["tabs"]
     return [(t["x"] + i * t["dx"], t["y"] + i * t["dy"], t["w"], t["h"]) for i in range(n)]
 
